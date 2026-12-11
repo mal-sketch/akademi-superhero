@@ -72,6 +72,20 @@ Lingkungan: Node v24.22.1, tanpa LLM key, tanpa TIKTOK_USERNAME,
   Perlu diisi `LLM_API_URL`/`LLM_API_KEY`/`LLM_MODEL` asli lalu `npm test`
   untuk memastikan respons provider nyata lolos validasi ketat.
 
+### Perbaikan setelah deploy Bonto (2026-12-11)
+3. `package.json`: `engines.node` `>=18` → `22` — tiktok-live-connector
+   v2.6.0 butuh Node >=20; container Bonto memakai Node 18 dan instalasi
+   gagal sebelum ini diakali di salinan Bonto saja. Sekarang diperbaiki di
+   GitHub supaya impor ulang tidak mengulang kegagalan yang sama.
+4. `server/tiktok.js`: `require('tiktok-live-connector')` → dynamic
+   `import()` — paket v2.6.0 adalah ES Module murni, `require()` melempar
+   ERR_REQUIRE_ESM sehingga konektor tidak pernah dimuat dan live TikTok
+   tidak tersambung (server hanya jalan mode simulasi). Setelah perbaikan,
+   `import()` berhasil memuat `TikTokLiveConnection`/`WebcastEvent`/
+   `ControlEvent` (diverifikasi langsung) dan uji dengan username tidak
+   ada berakhir di status `menunggu_live` (bukan `terputus` karena lib
+   gagal dimuat). `npm test` setelah perbaikan: **48 lulus, 0 gagal**.
+
 ### Bug yang ditemukan & diperbaiki selama pengujian
 1. `queue.js`: cek panjang komentar dilakukan setelah teks dipotong 60
    karakter, sehingga komentar 61 karakter lolos. Diperbaiki: cek panjang

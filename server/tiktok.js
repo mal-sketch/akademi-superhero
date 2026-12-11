@@ -4,7 +4,7 @@
  *
  * API yang dipakai (dicek dari README + type definitions paket v2.6.0):
  *   const { TikTokLiveConnection, WebcastEvent, ControlEvent } =
- *     require('tiktok-live-connector');
+ *     await import('tiktok-live-connector');  // ESM: JANGAN pakai require()
  *   const conn = new TikTokLiveConnection(username, { enableExtendedGiftInfo: true });
  *   await conn.connect()            // reject UserOfflineError bila belum live
  *   conn.on(WebcastEvent.CHAT, data => ...)       // data.user, data.comment
@@ -25,13 +25,26 @@ const config = require('./config');
 let TikTokLiveConnection = null;
 let WebcastEvent = null;
 let ControlEvent = null;
-try {
-  const lib = require('tiktok-live-connector');
-  TikTokLiveConnection = lib.TikTokLiveConnection;
-  WebcastEvent = lib.WebcastEvent;
-  ControlEvent = lib.ControlEvent;
-} catch (err) {
-  console.warn(`[tiktok] paket tiktok-live-connector tidak bisa dimuat: ${err.message}`);
+let libLoadPromise = null;
+// tiktok-live-connector v2.6.0 adalah ES Module murni: require() di CommonJS
+// melempar ERR_REQUIRE_ESM, jadi harus dimuat dengan dynamic import().
+// (Perbaikan 2026-12-11: di Bonto, require() gagal diam-diam dan live TikTok
+// tidak pernah tersambung; server hanya jalan dalam mode simulasi.)
+function ensureLib() {
+  if (TikTokLiveConnection) return Promise.resolve(true);
+  if (!libLoadPromise) {
+    libLoadPromise = import('tiktok-live-connector').then((lib) => {
+      TikTokLiveConnection = lib.TikTokLiveConnection;
+      WebcastEvent = lib.WebcastEvent;
+      ControlEvent = lib.ControlEvent;
+      return true;
+    }).catch((err) => {
+      console.warn(`[tiktok] paket tiktok-live-connector tidak bisa dimuat: ${err.message}`);
+      libLoadPromise = null;
+      return false;
+    });
+  }
+  return libLoadPromise;
 }
 
 function extractUser(data) {
@@ -101,9 +114,12 @@ function createTikTok({ onChat, onGift, onStatus }) {
       return; // tanpa username: diam menunggu konfigurasi, jangan spam reconnect
     }
     if (!TikTokLiveConnection) {
-      setStatus('terputus');
-      scheduleReconnect();
-      return;
+      const loaded = await ensureLib();
+      if (!loaded) {
+        setStatus('terputus');
+        scheduleReconnect();
+        return;
+      }
     }
     try {
       connection = new TikTokLiveConnection(config.tiktokUsername, {
