@@ -1,0 +1,1074 @@
+[
+  {
+    "id": "terima_umum_01",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Selamat datang di Akademi Superhero, kadet!",
+    "durasi_detik": 3.03,
+    "file": "officer/terima_umum_01.mp3"
+  },
+  {
+    "id": "terima_umum_02",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Wah, kekuatanmu resmi diakui akademi!",
+    "durasi_detik": 3.04,
+    "file": "officer/terima_umum_02.mp3"
+  },
+  {
+    "id": "terima_umum_03",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Masuk, masuk! Gerbang terbuka untukmu!",
+    "durasi_detik": 2.88,
+    "file": "officer/terima_umum_03.mp3"
+  },
+  {
+    "id": "terima_umum_04",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Nah, ini baru calon pahlawan!",
+    "durasi_detik": 2.97,
+    "file": "officer/terima_umum_04.mp3"
+  },
+  {
+    "id": "terima_umum_05",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Keren! Namamu tercatat di daftar kadet!",
+    "durasi_detik": 3.17,
+    "file": "officer/terima_umum_05.mp3"
+  },
+  {
+    "id": "terima_umum_06",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Akhirnya ada yang layak juga!",
+    "durasi_detik": 2.43,
+    "file": "officer/terima_umum_06.mp3"
+  },
+  {
+    "id": "terima_umum_07",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Silakan masuk, jangan lari di koridor!",
+    "durasi_detik": 2.81,
+    "file": "officer/terima_umum_07.mp3"
+  },
+  {
+    "id": "terima_umum_08",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Bagus! Kapten Gerbang menyetujui kamu!",
+    "durasi_detik": 2.76,
+    "file": "officer/terima_umum_08.mp3"
+  },
+  {
+    "id": "terima_umum_09",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Kamu lolos! Ambil seragammu di dalam!",
+    "durasi_detik": 2.56,
+    "file": "officer/terima_umum_09.mp3"
+  },
+  {
+    "id": "terima_umum_10",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Mantap! Akademi bangga padamu!",
+    "durasi_detik": 2.64,
+    "file": "officer/terima_umum_10.mp3"
+  },
+  {
+    "id": "terima_umum_11",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Hei, kadet baru! Senyum dong!",
+    "durasi_detik": 2.3,
+    "file": "officer/terima_umum_11.mp3"
+  },
+  {
+    "id": "terima_umum_12",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Lolos seleksi! Jangan sombong dulu ya!",
+    "durasi_detik": 2.69,
+    "file": "officer/terima_umum_12.mp3"
+  },
+  {
+    "id": "terima_umum_13",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Wah, aura pahlawanmu terasa sampai sini!",
+    "durasi_detik": 2.82,
+    "file": "officer/terima_umum_13.mp3"
+  },
+  {
+    "id": "terima_umum_14",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Masuk saja, kantin ada di sebelah kiri!",
+    "durasi_detik": 2.73,
+    "file": "officer/terima_umum_14.mp3"
+  },
+  {
+    "id": "terima_umum_15",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Hebat! Satu langkah jadi pahlawan!",
+    "durasi_detik": 2.7,
+    "file": "officer/terima_umum_15.mp3"
+  },
+  {
+    "id": "terima_umum_16",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Kamu diterima! Jaga sikap selama latihan!",
+    "durasi_detik": 2.98,
+    "file": "officer/terima_umum_16.mp3"
+  },
+  {
+    "id": "terima_umum_17",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Bagus sekali, gerbang kubuka lebar-lebar!",
+    "durasi_detik": 3.04,
+    "file": "officer/terima_umum_17.mp3"
+  },
+  {
+    "id": "terima_umum_18",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Selamat! Mulai hari ini kamu kadet!",
+    "durasi_detik": 2.81,
+    "file": "officer/terima_umum_18.mp3"
+  },
+  {
+    "id": "terima_umum_19",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Nah begitu dong, kekuatan yang masuk akal!",
+    "durasi_detik": 3.02,
+    "file": "officer/terima_umum_19.mp3"
+  },
+  {
+    "id": "terima_umum_20",
+    "kategori": "terima_umum",
+    "effect": null,
+    "teks": "Resmi! Kamu bagian dari akademi ini!",
+    "durasi_detik": 2.6,
+    "file": "officer/terima_umum_20.mp3"
+  },
+  {
+    "id": "terima_efek_api_01",
+    "kategori": "terima_efek",
+    "effect": "api",
+    "teks": "Api kecil? Jangan bakar kantin ya!",
+    "durasi_detik": 2.85,
+    "file": "officer/terima_efek_api_01.mp3"
+  },
+  {
+    "id": "terima_efek_api_02",
+    "kategori": "terima_efek",
+    "effect": "api",
+    "teks": "Wah, pengendali api! Jauhi perpustakaan!",
+    "durasi_detik": 3.2,
+    "file": "officer/terima_efek_api_02.mp3"
+  },
+  {
+    "id": "terima_efek_api_03",
+    "kategori": "terima_efek",
+    "effect": "api",
+    "teks": "Api menyala, kadet diterima!",
+    "durasi_detik": 2.86,
+    "file": "officer/terima_efek_api_03.mp3"
+  },
+  {
+    "id": "terima_efek_es_01",
+    "kategori": "terima_efek",
+    "effect": "es",
+    "teks": "Es dingin! Kulkas akademi aman bersamamu!",
+    "durasi_detik": 3.14,
+    "file": "officer/terima_efek_es_01.mp3"
+  },
+  {
+    "id": "terima_efek_es_02",
+    "kategori": "terima_efek",
+    "effect": "es",
+    "teks": "Wah, bisa bikin es! Masuk, kadet!",
+    "durasi_detik": 2.77,
+    "file": "officer/terima_efek_es_02.mp3"
+  },
+  {
+    "id": "terima_efek_es_03",
+    "kategori": "terima_efek",
+    "effect": "es",
+    "teks": "Dingin sekali! Gerbang kubuka untukmu!",
+    "durasi_detik": 2.91,
+    "file": "officer/terima_efek_es_03.mp3"
+  },
+  {
+    "id": "terima_efek_petir_01",
+    "kategori": "terima_efek",
+    "effect": "petir",
+    "teks": "Petir menyambar! Hati-hati sama antena ya!",
+    "durasi_detik": 2.84,
+    "file": "officer/terima_efek_petir_01.mp3"
+  },
+  {
+    "id": "terima_efek_petir_02",
+    "kategori": "terima_efek",
+    "effect": "petir",
+    "teks": "Wah, listriknya kuat! Kamu diterima!",
+    "durasi_detik": 2.91,
+    "file": "officer/terima_efek_petir_02.mp3"
+  },
+  {
+    "id": "terima_efek_petir_03",
+    "kategori": "terima_efek",
+    "effect": "petir",
+    "teks": "Kilat di tangan, silakan masuk kadet!",
+    "durasi_detik": 2.7,
+    "file": "officer/terima_efek_petir_03.mp3"
+  },
+  {
+    "id": "terima_efek_kecepatan_01",
+    "kategori": "terima_efek",
+    "effect": "kecepatan",
+    "teks": "Cepat sekali! Jangan nabrak gerbang ya!",
+    "durasi_detik": 2.82,
+    "file": "officer/terima_efek_kecepatan_01.mp3"
+  },
+  {
+    "id": "terima_efek_kecepatan_02",
+    "kategori": "terima_efek",
+    "effect": "kecepatan",
+    "teks": "Wah, larimu kayak kilat! Masuk!",
+    "durasi_detik": 2.79,
+    "file": "officer/terima_efek_kecepatan_02.mp3"
+  },
+  {
+    "id": "terima_efek_kecepatan_03",
+    "kategori": "terima_efek",
+    "effect": "kecepatan",
+    "teks": "Kecepatan tinggi, kadet resmi diterima!",
+    "durasi_detik": 2.83,
+    "file": "officer/terima_efek_kecepatan_03.mp3"
+  },
+  {
+    "id": "terima_efek_terbang_01",
+    "kategori": "terima_efek",
+    "effect": "terbang",
+    "teks": "Bisa terbang? Parkir di atap saja!",
+    "durasi_detik": 2.55,
+    "file": "officer/terima_efek_terbang_01.mp3"
+  },
+  {
+    "id": "terima_efek_terbang_02",
+    "kategori": "terima_efek",
+    "effect": "terbang",
+    "teks": "Wah, terbang! Jangan lupa turun ya!",
+    "durasi_detik": 2.73,
+    "file": "officer/terima_efek_terbang_02.mp3"
+  },
+  {
+    "id": "terima_efek_terbang_03",
+    "kategori": "terima_efek",
+    "effect": "terbang",
+    "teks": "Langit terbuka, kamu diterima kadet!",
+    "durasi_detik": 2.88,
+    "file": "officer/terima_efek_terbang_03.mp3"
+  },
+  {
+    "id": "terima_efek_hewan_01",
+    "kategori": "terima_efek",
+    "effect": "hewan",
+    "teks": "Bisa bicara sama hewan? Keren sekali!",
+    "durasi_detik": 3.09,
+    "file": "officer/terima_efek_hewan_01.mp3"
+  },
+  {
+    "id": "terima_efek_hewan_02",
+    "kategori": "terima_efek",
+    "effect": "hewan",
+    "teks": "Wah, teman burungmu ikut masuk juga!",
+    "durasi_detik": 2.87,
+    "file": "officer/terima_efek_hewan_02.mp3"
+  },
+  {
+    "id": "terima_efek_hewan_03",
+    "kategori": "terima_efek",
+    "effect": "hewan",
+    "teks": "Kucingmu setuju, kamu diterima kadet!",
+    "durasi_detik": 3.09,
+    "file": "officer/terima_efek_hewan_03.mp3"
+  },
+  {
+    "id": "terima_efek_penyembuh_01",
+    "kategori": "terima_efek",
+    "effect": "penyembuh",
+    "teks": "Penyembuh datang! Ruang perawatan senang sekali!",
+    "durasi_detik": 3.04,
+    "file": "officer/terima_efek_penyembuh_01.mp3"
+  },
+  {
+    "id": "terima_efek_penyembuh_02",
+    "kategori": "terima_efek",
+    "effect": "penyembuh",
+    "teks": "Wah, bisa menyembuhkan! Masuk, kadet!",
+    "durasi_detik": 2.55,
+    "file": "officer/terima_efek_penyembuh_02.mp3"
+  },
+  {
+    "id": "terima_efek_penyembuh_03",
+    "kategori": "terima_efek",
+    "effect": "penyembuh",
+    "teks": "Tangan penyembuh, akademi butuh kamu!",
+    "durasi_detik": 2.77,
+    "file": "officer/terima_efek_penyembuh_03.mp3"
+  },
+  {
+    "id": "terima_efek_telekinesis_01",
+    "kategori": "terima_efek",
+    "effect": "telekinesis",
+    "teks": "Benda melayang! Awas gerbangku roboh ya!",
+    "durasi_detik": 3.03,
+    "file": "officer/terima_efek_telekinesis_01.mp3"
+  },
+  {
+    "id": "terima_efek_telekinesis_02",
+    "kategori": "terima_efek",
+    "effect": "telekinesis",
+    "teks": "Wah, pikiranmu kuat! Kamu diterima!",
+    "durasi_detik": 2.89,
+    "file": "officer/terima_efek_telekinesis_02.mp3"
+  },
+  {
+    "id": "terima_efek_telekinesis_03",
+    "kategori": "terima_efek",
+    "effect": "telekinesis",
+    "teks": "Melayang semua! Silakan masuk, kadet!",
+    "durasi_detik": 2.75,
+    "file": "officer/terima_efek_telekinesis_03.mp3"
+  },
+  {
+    "id": "terima_efek_tak_terlihat_01",
+    "kategori": "terima_efek",
+    "effect": "tak_terlihat",
+    "teks": "Hei, kamu di mana? Oh, diterima!",
+    "durasi_detik": 2.95,
+    "file": "officer/terima_efek_tak_terlihat_01.mp3"
+  },
+  {
+    "id": "terima_efek_tak_terlihat_02",
+    "kategori": "terima_efek",
+    "effect": "tak_terlihat",
+    "teks": "Tak terlihat tapi tercatat, masuk kadet!",
+    "durasi_detik": 3.06,
+    "file": "officer/terima_efek_tak_terlihat_02.mp3"
+  },
+  {
+    "id": "terima_efek_tak_terlihat_03",
+    "kategori": "terima_efek",
+    "effect": "tak_terlihat",
+    "teks": "Wah, hilang! Tapi namamu ada!",
+    "durasi_detik": 2.77,
+    "file": "officer/terima_efek_tak_terlihat_03.mp3"
+  },
+  {
+    "id": "terima_efek_kekuatan_fisik_01",
+    "kategori": "terima_efek",
+    "effect": "kekuatan_fisik",
+    "teks": "Kuat sekali! Tolong angkat gerbang ini!",
+    "durasi_detik": 2.84,
+    "file": "officer/terima_efek_kekuatan_fisik_01.mp3"
+  },
+  {
+    "id": "terima_efek_kekuatan_fisik_02",
+    "kategori": "terima_efek",
+    "effect": "kekuatan_fisik",
+    "teks": "Otot baja, kadet resmi diterima!",
+    "durasi_detik": 2.91,
+    "file": "officer/terima_efek_kekuatan_fisik_02.mp3"
+  },
+  {
+    "id": "terima_efek_kekuatan_fisik_03",
+    "kategori": "terima_efek",
+    "effect": "kekuatan_fisik",
+    "teks": "Wah, tenagamu besar! Masuk, jangan merusak!",
+    "durasi_detik": 3.53,
+    "file": "officer/terima_efek_kekuatan_fisik_03.mp3"
+  },
+  {
+    "id": "terima_efek_angin_01",
+    "kategori": "terima_efek",
+    "effect": "angin",
+    "teks": "Angin bertiup, kadet baru datang!",
+    "durasi_detik": 2.56,
+    "file": "officer/terima_efek_angin_01.mp3"
+  },
+  {
+    "id": "terima_efek_angin_02",
+    "kategori": "terima_efek",
+    "effect": "angin",
+    "teks": "Wah, pengendali angin! Topiku hampir terbang!",
+    "durasi_detik": 3.21,
+    "file": "officer/terima_efek_angin_02.mp3"
+  },
+  {
+    "id": "terima_efek_angin_03",
+    "kategori": "terima_efek",
+    "effect": "angin",
+    "teks": "Sejuk sekali, silakan masuk kadet!",
+    "durasi_detik": 2.4,
+    "file": "officer/terima_efek_angin_03.mp3"
+  },
+  {
+    "id": "terima_efek_cahaya_01",
+    "kategori": "terima_efek",
+    "effect": "cahaya",
+    "teks": "Cahaya terang! Mataku silau, masuk saja!",
+    "durasi_detik": 3.03,
+    "file": "officer/terima_efek_cahaya_01.mp3"
+  },
+  {
+    "id": "terima_efek_cahaya_02",
+    "kategori": "terima_efek",
+    "effect": "cahaya",
+    "teks": "Wah, bersinar! Kamu diterima, kadet!",
+    "durasi_detik": 2.99,
+    "file": "officer/terima_efek_cahaya_02.mp3"
+  },
+  {
+    "id": "terima_efek_cahaya_03",
+    "kategori": "terima_efek",
+    "effect": "cahaya",
+    "teks": "Terang benderang, gerbang terbuka untukmu!",
+    "durasi_detik": 2.91,
+    "file": "officer/terima_efek_cahaya_03.mp3"
+  },
+  {
+    "id": "terima_efek_umum_01",
+    "kategori": "terima_efek",
+    "effect": "umum",
+    "teks": "Kekuatan unik! Akademi penasaran, masuk kadet!",
+    "durasi_detik": 3.8,
+    "file": "officer/terima_efek_umum_01.mp3"
+  },
+  {
+    "id": "terima_efek_umum_02",
+    "kategori": "terima_efek",
+    "effect": "umum",
+    "teks": "Wah, belum pernah kulihat! Diterima!",
+    "durasi_detik": 2.77,
+    "file": "officer/terima_efek_umum_02.mp3"
+  },
+  {
+    "id": "terima_efek_umum_03",
+    "kategori": "terima_efek",
+    "effect": "umum",
+    "teks": "Misterius sekali, silakan masuk dan buktikan!",
+    "durasi_detik": 3.07,
+    "file": "officer/terima_efek_umum_03.mp3"
+  },
+  {
+    "id": "tolak_absurd_01",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Hmm, itu kekuatan atau lelucon?",
+    "durasi_detik": 2.95,
+    "file": "officer/tolak_absurd_01.mp3"
+  },
+  {
+    "id": "tolak_absurd_02",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Maaf, itu terlalu aneh untuk akademi!",
+    "durasi_detik": 3.03,
+    "file": "officer/tolak_absurd_02.mp3"
+  },
+  {
+    "id": "tolak_absurd_03",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Kekuatan tanpa batas? Curang itu namanya!",
+    "durasi_detik": 3.12,
+    "file": "officer/tolak_absurd_03.mp3"
+  },
+  {
+    "id": "tolak_absurd_04",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Waduh, itu bukan kekuatan, itu mengarang!",
+    "durasi_detik": 3.1,
+    "file": "officer/tolak_absurd_04.mp3"
+  },
+  {
+    "id": "tolak_absurd_05",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Ditolak! Coba pikirkan yang masuk akal!",
+    "durasi_detik": 3.06,
+    "file": "officer/tolak_absurd_05.mp3"
+  },
+  {
+    "id": "tolak_absurd_06",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Hei, gerbang ini bukan tempat bercanda!",
+    "durasi_detik": 3.07,
+    "file": "officer/tolak_absurd_06.mp3"
+  },
+  {
+    "id": "tolak_absurd_07",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Itu mah semua orang juga bisa!",
+    "durasi_detik": 2.35,
+    "file": "officer/tolak_absurd_07.mp3"
+  },
+  {
+    "id": "tolak_absurd_08",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Terlalu mustahil, kadet! Coba lagi!",
+    "durasi_detik": 2.62,
+    "file": "officer/tolak_absurd_08.mp3"
+  },
+  {
+    "id": "tolak_absurd_09",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Kapten tidak percaya, pulang dulu sana!",
+    "durasi_detik": 2.47,
+    "file": "officer/tolak_absurd_09.mp3"
+  },
+  {
+    "id": "tolak_absurd_10",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Kekuatanmu belum jelas, perjelas dulu ya!",
+    "durasi_detik": 2.56,
+    "file": "officer/tolak_absurd_10.mp3"
+  },
+  {
+    "id": "tolak_absurd_11",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Wah, itu sih namanya asal bunyi!",
+    "durasi_detik": 3.01,
+    "file": "officer/tolak_absurd_11.mp3"
+  },
+  {
+    "id": "tolak_absurd_12",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Tidak masuk akal, gerbang tetap tertutup!",
+    "durasi_detik": 2.86,
+    "file": "officer/tolak_absurd_12.mp3"
+  },
+  {
+    "id": "tolak_absurd_13",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Coba lagi dengan kekuatan yang wajar!",
+    "durasi_detik": 2.79,
+    "file": "officer/tolak_absurd_13.mp3"
+  },
+  {
+    "id": "tolak_absurd_14",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Hmm, akademi belum siap untuk itu!",
+    "durasi_detik": 2.66,
+    "file": "officer/tolak_absurd_14.mp3"
+  },
+  {
+    "id": "tolak_absurd_15",
+    "kategori": "tolak_absurd",
+    "effect": null,
+    "teks": "Ditolak halus, jangan patah semangat ya!",
+    "durasi_detik": 2.96,
+    "file": "officer/tolak_absurd_15.mp3"
+  },
+  {
+    "id": "tolak_sensitif_01",
+    "kategori": "tolak_sensitif",
+    "effect": null,
+    "teks": "Waduh, itu nggak boleh masuk akademi!",
+    "durasi_detik": 2.9,
+    "file": "officer/tolak_sensitif_01.mp3"
+  },
+  {
+    "id": "tolak_sensitif_02",
+    "kategori": "tolak_sensitif",
+    "effect": null,
+    "teks": "Maaf, yang itu tidak bisa diterima!",
+    "durasi_detik": 2.96,
+    "file": "officer/tolak_sensitif_02.mp3"
+  },
+  {
+    "id": "tolak_sensitif_03",
+    "kategori": "tolak_sensitif",
+    "effect": null,
+    "teks": "Berhenti! Itu melanggar aturan gerbang!",
+    "durasi_detik": 2.79,
+    "file": "officer/tolak_sensitif_03.mp3"
+  },
+  {
+    "id": "tolak_sensitif_04",
+    "kategori": "tolak_sensitif",
+    "effect": null,
+    "teks": "Tidak bisa, kadet! Coba yang lain!",
+    "durasi_detik": 2.28,
+    "file": "officer/tolak_sensitif_04.mp3"
+  },
+  {
+    "id": "tolak_sensitif_05",
+    "kategori": "tolak_sensitif",
+    "effect": null,
+    "teks": "Kapten bilang tidak untuk yang ini!",
+    "durasi_detik": 2.22,
+    "file": "officer/tolak_sensitif_05.mp3"
+  },
+  {
+    "id": "tolak_sensitif_06",
+    "kategori": "tolak_sensitif",
+    "effect": null,
+    "teks": "Wah, jangan yang itu ya!",
+    "durasi_detik": 2.11,
+    "file": "officer/tolak_sensitif_06.mp3"
+  },
+  {
+    "id": "tolak_sensitif_07",
+    "kategori": "tolak_sensitif",
+    "effect": null,
+    "teks": "Itu di luar aturan akademi, maaf!",
+    "durasi_detik": 2.62,
+    "file": "officer/tolak_sensitif_07.mp3"
+  },
+  {
+    "id": "tolak_sensitif_08",
+    "kategori": "tolak_sensitif",
+    "effect": null,
+    "teks": "Gerbang tertutup untuk yang satu ini!",
+    "durasi_detik": 2.8,
+    "file": "officer/tolak_sensitif_08.mp3"
+  },
+  {
+    "id": "tolak_error_01",
+    "kategori": "tolak_error",
+    "effect": null,
+    "teks": "Petugas lagi pusing, coba lagi nanti ya!",
+    "durasi_detik": 2.46,
+    "file": "officer/tolak_error_01.mp3"
+  },
+  {
+    "id": "tolak_error_02",
+    "kategori": "tolak_error",
+    "effect": null,
+    "teks": "Aduh, alat penilaiku lagi ngadat!",
+    "durasi_detik": 2.54,
+    "file": "officer/tolak_error_02.mp3"
+  },
+  {
+    "id": "tolak_error_03",
+    "kategori": "tolak_error",
+    "effect": null,
+    "teks": "Sebentar, kapten perlu minum dulu!",
+    "durasi_detik": 2.43,
+    "file": "officer/tolak_error_03.mp3"
+  },
+  {
+    "id": "tolak_error_04",
+    "kategori": "tolak_error",
+    "effect": null,
+    "teks": "Sistem gerbang error, ulangi sebentar lagi!",
+    "durasi_detik": 2.92,
+    "file": "officer/tolak_error_04.mp3"
+  },
+  {
+    "id": "tolak_error_05",
+    "kategori": "tolak_error",
+    "effect": null,
+    "teks": "Wah, catatanku hilang, coba lagi ya!",
+    "durasi_detik": 2.55,
+    "file": "officer/tolak_error_05.mp3"
+  },
+  {
+    "id": "stempel_terima_01",
+    "kategori": "stempel_terima",
+    "effect": null,
+    "teks": "DITERIMA!",
+    "durasi_detik": 1.19,
+    "file": "officer/stempel_terima_01.mp3"
+  },
+  {
+    "id": "stempel_terima_02",
+    "kategori": "stempel_terima",
+    "effect": null,
+    "teks": "DITERIMA!",
+    "durasi_detik": 1.68,
+    "file": "officer/stempel_terima_02.mp3"
+  },
+  {
+    "id": "stempel_terima_03",
+    "kategori": "stempel_terima",
+    "effect": null,
+    "teks": "DITERIMA!",
+    "durasi_detik": 1.14,
+    "file": "officer/stempel_terima_03.mp3"
+  },
+  {
+    "id": "stempel_tolak_01",
+    "kategori": "stempel_tolak",
+    "effect": null,
+    "teks": "DITOLAK!",
+    "durasi_detik": 1.3,
+    "file": "officer/stempel_tolak_01.mp3"
+  },
+  {
+    "id": "stempel_tolak_02",
+    "kategori": "stempel_tolak",
+    "effect": null,
+    "teks": "DITOLAK!",
+    "durasi_detik": 1.36,
+    "file": "officer/stempel_tolak_02.mp3"
+  },
+  {
+    "id": "stempel_tolak_03",
+    "kategori": "stempel_tolak",
+    "effect": null,
+    "teks": "DITOLAK!",
+    "durasi_detik": 1.34,
+    "file": "officer/stempel_tolak_03.mp3"
+  },
+  {
+    "id": "idle_01",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Ayo ketik kekuatan supermu!",
+    "durasi_detik": 2.5,
+    "file": "officer/idle_01.mp3"
+  },
+  {
+    "id": "idle_02",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Gerbang menunggu, siapa pelamar berikutnya?",
+    "durasi_detik": 2.88,
+    "file": "officer/idle_02.mp3"
+  },
+  {
+    "id": "idle_03",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Hei, jangan malu, tulis kekuatanmu!",
+    "durasi_detik": 2.55,
+    "file": "officer/idle_03.mp3"
+  },
+  {
+    "id": "idle_04",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Kapten bosan nih, ayo melamar!",
+    "durasi_detik": 2.32,
+    "file": "officer/idle_04.mp3"
+  },
+  {
+    "id": "idle_05",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Satu komentar, satu kesempatan jadi kadet!",
+    "durasi_detik": 3.16,
+    "file": "officer/idle_05.mp3"
+  },
+  {
+    "id": "idle_06",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Kekuatan apa yang kamu punya? Ceritakan!",
+    "durasi_detik": 2.77,
+    "file": "officer/idle_06.mp3"
+  },
+  {
+    "id": "idle_07",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Ayo, akademi membuka pendaftaran sekarang!",
+    "durasi_detik": 3.02,
+    "file": "officer/idle_07.mp3"
+  },
+  {
+    "id": "idle_08",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Jangan cuma menonton, ikut melamar dong!",
+    "durasi_detik": 2.81,
+    "file": "officer/idle_08.mp3"
+  },
+  {
+    "id": "idle_09",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Tulis kekuatanmu, biar kapten menilai!",
+    "durasi_detik": 2.53,
+    "file": "officer/idle_09.mp3"
+  },
+  {
+    "id": "idle_10",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Siapa berani jadi pahlawan berikutnya?",
+    "durasi_detik": 2.83,
+    "file": "officer/idle_10.mp3"
+  },
+  {
+    "id": "idle_11",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Gerbang terbuka, pelamar ditunggu ya!",
+    "durasi_detik": 2.9,
+    "file": "officer/idle_11.mp3"
+  },
+  {
+    "id": "idle_12",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Ayo tunjukkan bakat supermu di komentar!",
+    "durasi_detik": 2.94,
+    "file": "officer/idle_12.mp3"
+  },
+  {
+    "id": "idle_13",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Kapten siap menilai, mana pelamarnya?",
+    "durasi_detik": 2.77,
+    "file": "officer/idle_13.mp3"
+  },
+  {
+    "id": "idle_14",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Masih kosong nih, ayo isi daftar kadet!",
+    "durasi_detik": 2.83,
+    "file": "officer/idle_14.mp3"
+  },
+  {
+    "id": "idle_15",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Kekuatan kecil juga boleh, asal jujur!",
+    "durasi_detik": 2.93,
+    "file": "officer/idle_15.mp3"
+  },
+  {
+    "id": "idle_16",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Jangan takut ditolak, coba dulu saja!",
+    "durasi_detik": 2.47,
+    "file": "officer/idle_16.mp3"
+  },
+  {
+    "id": "idle_17",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Pahlawan berikutnya mungkin kamu, ayo melamar!",
+    "durasi_detik": 2.51,
+    "file": "officer/idle_17.mp3"
+  },
+  {
+    "id": "idle_18",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Ketik sekarang, stempelku sudah siap!",
+    "durasi_detik": 2.74,
+    "file": "officer/idle_18.mp3"
+  },
+  {
+    "id": "idle_19",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Akademi menunggu kadet baru, ayo cepat!",
+    "durasi_detik": 2.93,
+    "file": "officer/idle_19.mp3"
+  },
+  {
+    "id": "idle_20",
+    "kategori": "idle",
+    "effect": null,
+    "teks": "Berani melamar? Kapten menunggu di gerbang!",
+    "durasi_detik": 3.4,
+    "file": "officer/idle_20.mp3"
+  },
+  {
+    "id": "gift_duluan_01",
+    "kategori": "gift_duluan",
+    "effect": null,
+    "teks": "Wah, gift besar! Kamu langsung duluan!",
+    "durasi_detik": 3.04,
+    "file": "officer/gift_duluan_01.mp3"
+  },
+  {
+    "id": "gift_duluan_02",
+    "kategori": "gift_duluan",
+    "effect": null,
+    "teks": "Terima kasih! Antrean kulewati untukmu!",
+    "durasi_detik": 3.01,
+    "file": "officer/gift_duluan_02.mp3"
+  },
+  {
+    "id": "gift_duluan_03",
+    "kategori": "gift_duluan",
+    "effect": null,
+    "teks": "Gift diterima, silakan maju paling depan!",
+    "durasi_detik": 3.13,
+    "file": "officer/gift_duluan_03.mp3"
+  },
+  {
+    "id": "gift_duluan_04",
+    "kategori": "gift_duluan",
+    "effect": null,
+    "teks": "Luar biasa! Kapten prioritaskan kamu sekarang!",
+    "durasi_detik": 3.45,
+    "file": "officer/gift_duluan_04.mp3"
+  },
+  {
+    "id": "gift_prioritas_01",
+    "kategori": "gift_prioritas",
+    "effect": null,
+    "teks": "Terima kasih gift-nya, kamu naik prioritas!",
+    "durasi_detik": 3.04,
+    "file": "officer/gift_prioritas_01.mp3"
+  },
+  {
+    "id": "gift_prioritas_02",
+    "kategori": "gift_prioritas",
+    "effect": null,
+    "teks": "Wah, pendukung setia! Antreanmu kumajukan!",
+    "durasi_detik": 3.23,
+    "file": "officer/gift_prioritas_02.mp3"
+  },
+  {
+    "id": "gift_prioritas_03",
+    "kategori": "gift_prioritas",
+    "effect": null,
+    "teks": "Gift masuk, namamu kutandai khusus!",
+    "durasi_detik": 3.31,
+    "file": "officer/gift_prioritas_03.mp3"
+  },
+  {
+    "id": "gift_prioritas_04",
+    "kategori": "gift_prioritas",
+    "effect": null,
+    "teks": "Makasih banyak, kamu didahulukan sedikit ya!",
+    "durasi_detik": 2.94,
+    "file": "officer/gift_prioritas_04.mp3"
+  },
+  {
+    "id": "gift_tes_01",
+    "kategori": "gift_tes",
+    "effect": null,
+    "teks": "Gift untuk tes kekuatan? Siap, mulai!",
+    "durasi_detik": 2.9,
+    "file": "officer/gift_tes_01.mp3"
+  },
+  {
+    "id": "gift_tes_02",
+    "kategori": "gift_tes",
+    "effect": null,
+    "teks": "Terima kasih! Tes khusus kubuka untukmu!",
+    "durasi_detik": 2.79,
+    "file": "officer/gift_tes_02.mp3"
+  },
+  {
+    "id": "gift_tes_03",
+    "kategori": "gift_tes",
+    "effect": null,
+    "teks": "Wah, berani tes? Kapten siapkan arena!",
+    "durasi_detik": 3.12,
+    "file": "officer/gift_tes_03.mp3"
+  },
+  {
+    "id": "gift_tes_04",
+    "kategori": "gift_tes",
+    "effect": null,
+    "teks": "Gift diterima, ayo buktikan kekuatanmu!",
+    "durasi_detik": 3,
+    "file": "officer/gift_tes_04.mp3"
+  },
+  {
+    "id": "gift_umum_01",
+    "kategori": "gift_umum",
+    "effect": null,
+    "teks": "Terima kasih gift-nya, kadet baik hati!",
+    "durasi_detik": 2.69,
+    "file": "officer/gift_umum_01.mp3"
+  },
+  {
+    "id": "gift_umum_02",
+    "kategori": "gift_umum",
+    "effect": null,
+    "teks": "Wah, gift lagi! Akademi senang sekali!",
+    "durasi_detik": 3.22,
+    "file": "officer/gift_umum_02.mp3"
+  },
+  {
+    "id": "gift_umum_03",
+    "kategori": "gift_umum",
+    "effect": null,
+    "teks": "Makasih dukungannya, gerbang makin semangat!",
+    "durasi_detik": 2.88,
+    "file": "officer/gift_umum_03.mp3"
+  },
+  {
+    "id": "gift_umum_04",
+    "kategori": "gift_umum",
+    "effect": null,
+    "teks": "Gift diterima dengan hormat, terima kasih!",
+    "durasi_detik": 2.82,
+    "file": "officer/gift_umum_04.mp3"
+  },
+  {
+    "id": "tes_kekuatan_01",
+    "kategori": "tes_kekuatan",
+    "effect": null,
+    "teks": "Tunjukkan kekuatanmu, kadet!",
+    "durasi_detik": 2.26,
+    "file": "officer/tes_kekuatan_01.mp3"
+  },
+  {
+    "id": "tes_kekuatan_02",
+    "kategori": "tes_kekuatan",
+    "effect": null,
+    "teks": "Ayo, buktikan di arena sekarang!",
+    "durasi_detik": 2.67,
+    "file": "officer/tes_kekuatan_02.mp3"
+  },
+  {
+    "id": "tes_kekuatan_03",
+    "kategori": "tes_kekuatan",
+    "effect": null,
+    "teks": "Kapten menonton, jangan grogi ya!",
+    "durasi_detik": 2.54,
+    "file": "officer/tes_kekuatan_03.mp3"
+  },
+  {
+    "id": "tes_kekuatan_04",
+    "kategori": "tes_kekuatan",
+    "effect": null,
+    "teks": "Satu, dua, tiga, keluarkan kekuatanmu!",
+    "durasi_detik": 3.09,
+    "file": "officer/tes_kekuatan_04.mp3"
+  },
+  {
+    "id": "tes_kekuatan_05",
+    "kategori": "tes_kekuatan",
+    "effect": null,
+    "teks": "Tes dimulai, tunjukkan yang terbaik!",
+    "durasi_detik": 2.88,
+    "file": "officer/tes_kekuatan_05.mp3"
+  }
+]

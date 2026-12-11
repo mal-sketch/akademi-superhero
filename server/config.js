@@ -33,6 +33,13 @@ const config = {
 
   // Panggung
   stageMs: num(process.env.STAGE_MS, 9000),
+  // Batas keras menunggu speech_done klien (ms). Stage berakhir pada
+  // max(STAGE_MS, speech_done), tetapi tidak pernah melewati batas ini
+  // hanya karena suara (lihat queue.js).
+  stageHardCapMs: 20000,
+
+  // Efek megafon WebAudio untuk klip petugas di klien (OFFICER_FX).
+  officerFx: bool(process.env.OFFICER_FX, true),
 
   // Admin
   adminToken: (process.env.ADMIN_TOKEN || '').trim(),

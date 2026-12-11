@@ -6,7 +6,11 @@
  * - POST /admin/skip      lewati pelamar di panggung (header x-admin-token)
  * - POST /admin/reset     kosongkan antrean + statistik
  * - WS   /ws              snapshot, status, queue, stage, stage_end, stats,
- *                         gift_fx, toast, idle  |  sim_comment, sim_gift
+ *                         gift_fx, toast, idle, sim_ack
+ *                         | audio_ready, speech_done (selalu diterima),
+ *                           sim_comment, sim_gift (hanya bila SIM_ENABLED)
+ * - Klip petugas statis: /audio/manifest.json + /audio/officer/*.mp3
+ *   (express.static public/ mencakup public/audio/).
  */
 require('dotenv').config();
 const path = require('path');
@@ -22,7 +26,19 @@ const { simComment, simGift, handleChat, handleGift } = require('./simulator');
 
 const app = express();
 app.use(express.json({ limit: '64kb' }));
-app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use(express.static(path.join(__dirname, '..', 'public'), {
+  setHeaders(res, filePath) {
+    // Pastikan MIME klip MP3 benar di semua platform.
+    if (filePath.toLowerCase().endsWith('.mp3')) {
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+    }
+    if (filePath.endsWith('manifest.json')) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  },
+}));
 
 const state = createState(config);
 
@@ -151,6 +167,7 @@ function snapshot() {
     stats: { ...state.snapshot(), antrean: queue.stats().menunggu },
     murid: state.latestStudents(8),
     simEnabled: config.simEnabled,
+    officerFx: config.officerFx,
     giftThresholds: {
       duluan: [config.giftDuluanMin, config.giftDuluanMax],
       prioritas: [config.giftPrioritasMin, config.giftPrioritasMax],
@@ -177,11 +194,35 @@ wss.on('connection', (ws) => {
       const msg = JSON.parse(String(raw));
       if (!msg || typeof msg.type !== 'string') return;
 
-      if (!config.simEnabled) return; // pesan klien hanya untuk mode simulasi
-      if (msg.type === 'sim_comment') {
-        simComment(queue, String(msg.nickname || 'Penonton'), String(msg.text || ''));
-      } else if (msg.type === 'sim_gift') {
-        simGift(queue, String(msg.nickname || 'Penonton'), Number(msg.coins || 0));
+      // audio_ready / speech_done: SELALU diterima (bukan hanya simulasi),
+      // tetap kena rate limit WS di atas. Klien mengirim audio_ready setelah
+      // tombol MULAI diklik (suara aktif); server hanya menunggu speech_done
+      // bila suara dinyatakan aktif (lihat queue.js).
+      if (msg.type === 'audio_ready') {
+        queue.setAudioReady(msg.ready !== false);
+        return;
+      }
+      if (msg.type === 'speech_done') {
+        queue.notifySpeechDone(msg.id ?? msg.data?.id);
+        return;
+      }
+
+      // sim_comment / sim_gift: hanya bila SIM_ENABLED. Balas sim_ack ke
+      // pengirim saja (bukan broadcast) memakai nilai return simulator/queue.
+      if (msg.type === 'sim_comment' || msg.type === 'sim_gift') {
+        const kind = msg.type === 'sim_comment' ? 'comment' : 'gift';
+        let ack;
+        if (!config.simEnabled) {
+          ack = { kind, ok: false, reason: 'sim_nonaktif' };
+        } else {
+          const result = kind === 'comment'
+            ? simComment(queue, String(msg.nickname || 'Penonton'), String(msg.text || ''))
+            : simGift(queue, String(msg.nickname || 'Penonton'), Number(msg.coins || 0));
+          ack = { kind, ok: !!(result && result.ok) };
+          if (result && result.reason) ack.reason = result.reason;
+          if (result && result.effect) ack.effect = result.effect;
+        }
+        try { ws.send(JSON.stringify({ type: 'sim_ack', data: ack })); } catch (_) {}
       }
     } catch (_) { /* pesan rusak: abaikan, jangan crash */ }
   });
@@ -192,6 +233,6 @@ wss.on('connection', (ws) => {
 
 server.listen(config.port, () => {
   console.log(`[server] Akademi Superhero jalan di http://localhost:${config.port}`);
-  console.log(`[server] sim=${config.simEnabled} | foto profil=${config.showProfilePhoto} | LLM=${config.llmApiKey ? 'aktif' : 'fallback'} | TikTok=@${config.tiktokUsername || '(belum diatur)'}`);
+  console.log(`[server] sim=${config.simEnabled} | foto profil=${config.showProfilePhoto} | LLM=${config.llmApiKey ? 'aktif' : 'fallback'} | officerFx=${config.officerFx} | TikTok=@${config.tiktokUsername || '(belum diatur)'}`);
   console.log(`[server] buka http://localhost:${config.port}/?sim=1 untuk mode simulasi`);
 });

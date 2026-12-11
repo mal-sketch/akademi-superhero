@@ -53,7 +53,9 @@ npm test   # node test/test.js — unit + integrasi WS (lihat TEST-REPORT.md)
    - `SIM_ENABLED` — `false` saat produksi (panel simulasi mati)
    - `SHOW_PROFILE_PHOTO` — `false` (default, avatar blocky) / `true` (foto profil)
    - `ADMIN_TOKEN` — token rahasia untuk `/admin/skip` dan `/admin/reset`
-   - `STAGE_MS` — durasi satu pelamar di panggung (default `9000`)
+   - `STAGE_MS` — durasi minimum satu pelamar di panggung (default `9000`)
+   - `OFFICER_FX` — `true` (default) = efek megafon ringan pada klip suara
+     petugas; `false` = klip diputar bersih tanpa efek
 5. Deploy. URL jadinya misal `https://akademi-superhero.onrender.com`.
 
 ### Menjaga server tidak tidur (paket gratis Render tidur setelah idle)
@@ -96,19 +98,24 @@ Komentar simulasi ┘   filter.js (lapis 1)   LLM / fallback (lapis 2)
   (`0→o`, `1→i`, `3→e`, `4→a`, `5→s`, `7→t`, `@→a`), hapus simbol/emoji,
   kompres huruf berulang (`aaa→aa`), lalu cocokkan dengan daftar kata terlarang.
   Kena filter → langsung **tolak, sensitif=true, tanpa memanggil LLM**.
-  Teks asli **tidak pernah** dikirim ke klien; klien menerima
-  `power_display = "(kekuatan disembunyikan)"` dan alasan generik.
+  Teks asli **tidak pernah** dikirim ke klien dan **tidak pernah dibacakan**;
+  klien menerima `power_display = "(kekuatan disembunyikan)"`,
+  `reader_text = null`, dan klip petugas kategori `tolak_sensitif` yang
+  generik.
   Nickname yang kena filter tampil sebagai **"Pelamar Anonim"**.
 - **Lapis 2 — penilai LLM** (`server/judge.js`): chat completions kompatibel
   OpenAI, suhu 0.4, timeout `LLM_TIMEOUT_MS`, coba ulang 1x, validasi JSON
   ketat (decision harus `terima`/`tolak`, effect harus salah satu enum),
-  cache 200 entri. Gagal → tolak dengan alasan
-  *"Petugas lagi pusing, coba lagi nanti ya!"*.
+  cache 200 entri. Keluaran penilai hanya
+  `{"decision","sensitif","effect","title"}` — **tidak ada kolom `reason`
+  bebas**; kalimat yang diucapkan petugas dipilih server dari pustaka klip
+  rekaman (lihat "Suara" di bawah). LLM gagal/timeout setelah retry → tolak
+  dengan penanda internal `error` → klip kategori `tolak_error`
+  (*"Petugas lagi pusing, coba lagi nanti ya!"*).
 - **Fallback tanpa LLM:** bila `LLM_API_KEY` kosong, penilai aturan memeriksa
   kata kunci efek (api, es, petir, cepat, terbang, hewan, sembuh, angin,
   cahaya, kuat, tak terlihat, telekinesis, …) dan menolak bila ada kata
-  absolut (`semua`, `tak terbatas`, `mahakuasa`, …). 10 template alasan
-  terima + 10 template alasan tolak, dipilih acak.
+  absolut (`semua`, `tak terbatas`, `mahakuasa`, …).
 - **Antrean** (`server/queue.js`): komentar < 3 atau > 60 karakter, berisi URL,
   atau mention `@` diabaikan. Satu pelamar aktif per akun, cooldown 60 detik
   setelah selesai dinilai. Antrean maks 30. Duplikat teks persis dari akun
@@ -119,7 +126,10 @@ Komentar simulasi ┘   filter.js (lapis 1)   LLM / fallback (lapis 2)
   demo panjang). Pengirim tanpa pelamar mendapat toast terima kasih.
   Gift untuk pelamar yang sedang di panggung hanya memicu confetti kecil.
 - **Loop panggung:** ambil terdepan → nilai → kirim `stage` → tunggu
-  `STAGE_MS` → `stage_end` → lanjut. Selagi satu pelamar di panggung,
+  `max(STAGE_MS, speech_done)` dengan batas keras 20 detik → `stage_end` →
+  lanjut. `speech_done` hanya ditunggu bila klien menyatakan suara aktif
+  (pesan `audio_ready` setelah tombol MULAI SIARAN); tanpa itu stage
+  berakhir di `STAGE_MS` seperti biasa. Selagi satu pelamar di panggung,
   pelamar berikut langsung dinilai di latar belakang (pre-fetch).
 - **Persistensi** (`server/state.js`): statistik + daftar murid disimpan ke
   `data/state.json` tiap 30 detik dan dimuat saat start. Disk hosting gratis
@@ -127,9 +137,16 @@ Komentar simulasi ┘   filter.js (lapis 1)   LLM / fallback (lapis 2)
 
 ### WebSocket (`/ws`)
 
-Server → klien (`{type, data}`): `snapshot`, `status`, `queue`, `stage`,
-`stage_end`, `stats`, `gift_fx`, `toast`, `idle`.
-Klien → server (hanya bila `SIM_ENABLED=true`): `sim_comment`, `sim_gift`.
+Server → klien (`{type, data}`): `snapshot` (termasuk `officerFx`), `status`,
+`queue`, `stage`, `stage_end`, `stats`, `gift_fx`, `toast`, `idle`, dan
+`sim_ack` (balasan khusus pengirim untuk `sim_comment`/`sim_gift`).
+Event `stage` membawa `audio_id` + `subtitle` klip petugas, `reader_text`
+(bacaan komentar, `null` bila sensitif), `stamp_audio_id`/`stamp_text`,
+`tes_audio_id`/`tes_text` (hanya gift TES), dan `officer_fx`.
+`gift_fx`/`toast`/`idle` juga membawa `audio_id` + `subtitle` klipnya.
+Klien → server: `audio_ready` dan `speech_done` (selalu diterima);
+`sim_comment`, `sim_gift` (hanya diproses bila `SIM_ENABLED=true`, selain
+itu dibalas `sim_ack` `ok:false`).
 
 ### Endpoint HTTP
 
@@ -184,14 +201,47 @@ sama, jadi tidak perlu mengedit frontend. Restart server setelah mengubah.
 
 ---
 
+## Cara menambah klip suara petugas baru
+
+1. Rekam/buat file MP3 mono (24–44,1 kHz, ±64 kbps, loudness sekitar
+   -16 LUFS, hening awal/akhir dipangkas), simpan sebagai
+   `public/audio/officer/<id>.mp3` dengan id mengikuti pola yang ada
+   (mis. `terima_umum_21`, `idle_21`, `terima_efek_api_04`).
+2. Tambahkan entri ke array di `public/audio/manifest.json`:
+   `{"id":"terima_umum_21","kategori":"terima_umum","effect":null,"teks":"Kalimatnya!","durasi_detik":2.5,"file":"officer/terima_umum_21.mp3"}`
+   (`effect` hanya diisi untuk kategori `terima_efek`). Teks manifest
+   dipakai sebagai subtitle dan sebagai fallback bacaan bila klip gagal.
+3. Restart server (manifest dimuat saat start) dan jalankan `npm test` —
+   tes memverifikasi semua file di manifest ada dan durasinya > 0.
+
+Untuk membuat ulang seluruh pustaka klip dari daftar kalimat di
+`tools/generate-officer-clips.js` (idempotent, klip yang sudah valid
+dilewati): `node tools/generate-officer-clips.js`.
+
+---
+
 ## Keputusan desain (hal ambigu → opsi paling sederhana)
 
 - **Avatar default blocky** dari hash username; foto profil hanya bila
   `SHOW_PROFILE_PHOTO=true` (default `false`) — lebih aman & tanpa
   ketergantungan CDN.
-- **TTS** memakai Web Speech API (`speechSynthesis`, `id-ID`) — gratis,
-  tanpa API key; bila suara Indonesia tidak ada di perangkat, hanya subtitle
-  yang tampil (tidak error).
+- **Suara petugas = klip rekaman**, bukan TTS saat live. 134 klip MP3 di
+  `public/audio/officer/` (satu karakter suara konsisten, dinormalisasi
+  -16 LUFS) + `public/audio/manifest.json`. Server memilih klip per kategori
+  (terima per effect/umum, tolak absurd/sensitif/error, stempel, idle, gift
+  per tingkat, tes kekuatan), acak dengan anti-pengulangan 8 pemilihan
+  terakhir (global). Tidak ada API TTS eksternal yang dipanggil saat live.
+- **Bacaan komentar penonton** memakai Web Speech API (`speechSynthesis`,
+  `id-ID`) di HP: *"{nickname} mengajukan: {kekuatan}"*, pitch/rate
+  divariasikan dari hash username. Bila tidak ada suara Indonesia di
+  perangkat, bacaan dilewati dan hanya teks yang tampil. Teks sensitif
+  tidak pernah dibacakan. Urutan suara per pelamar: bacaan penonton →
+  klip petugas → klip stempel (+SFX) → klip tes kekuatan (bila gift TES);
+  klip yang gagal dimuat diganti Web Speech membaca teks subtitle.
+  Setelah tombol MULAI SIARAN, klien mem-preload terbatas maks 40 klip
+  yang sering dipakai; sisanya dimuat saat dibutuhkan lalu di-cache.
+- **Efek megafon** ringan (highpass + distorsi halus + kompresor WebAudio)
+  pada klip petugas, dikontrol env `OFFICER_FX` (default `true`).
 - **Suara efek** dibuat dengan osilator WebAudio — tanpa file audio eksternal.
 - **Tombol mute tersembunyi:** ketuk sudut kiri atas layar 3 kali.
 - **Koneksi TikTok** memakai `tiktok-live-connector` v2.6.0
@@ -230,7 +280,12 @@ akademi-superhero/
     index.html
     style.css
     game.js               (render, animasi, state machine klien)
-    audio.js              (TTS + efek suara sederhana)
+    audio.js              (urutan suara, klip petugas, Web Speech, SFX)
+    audio/
+      manifest.json       (daftar 134 klip petugas)
+      officer/*.mp3       (klip suara Kapten Gerbang)
+  tools/
+    generate-officer-clips.js  (generator klip, idempotent)
   test/
     test.js               (uji unit + integrasi, dijalankan `npm test`)
   data/

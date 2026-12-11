@@ -54,15 +54,80 @@ async function unitTests() {
   }
   check('10 contoh ditolak -> tolak semua', tolak === 10, `dapat ${tolak}/10`);
   const sens = await judge.judgePower('kekuatan Naruto');
-  check('sensitif: sensitif=true + alasan generik',
-    sens.sensitif === true && sens.reason === 'Waduh, itu nggak boleh masuk akademi!');
-  check('alasan tolak <= 14 kata', (await judge.judgePower('bisa segalanya')).reason.split(/\s+/).length <= 14);
-  const bad = judge.validateLlmResult({ decision: 'mungkin', effect: 'api', reason: 'x' });
+  check('sensitif: sensitif=true, verdict tanpa reason',
+    sens.sensitif === true && !('reason' in sens) && sens.decision === 'tolak');
+  const absurd = await judge.judgePower('bisa segalanya');
+  check('verdict skema baru {decision,sensitif,effect,title} tanpa reason',
+    !('reason' in absurd) && absurd.decision === 'tolak' && 'title' in absurd && 'effect' in absurd);
+  check('system prompt LLM tidak meminta reason', !/"reason"\s*:/.test(judge.SYSTEM_PROMPT));
+  const bad = judge.validateLlmResult({ decision: 'mungkin', effect: 'api' });
   check('validasi LLM menolak decision invalid', bad === null);
-  const good = judge.validateLlmResult({ decision: 'terima', effect: 'api', reason: 'Bagus sekali wahai murid', title: 'Si Api Mungil', sensitif: false });
-  check('validasi LLM menerima JSON benar', good && good.decision === 'terima' && good.title === 'Si Api Mungil');
-  const longReason = judge.validateLlmResult({ decision: 'tolak', effect: 'umum', reason: 'satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas duabelas tigabelas empatbelas limabelas', title: '' });
-  check('validasi LLM memotong alasan > 14 kata', longReason && longReason.reason.split(/\s+/).length === 14);
+  const good = judge.validateLlmResult({ decision: 'terima', effect: 'api', title: 'Si Api Mungil', sensitif: false });
+  check('validasi LLM menerima JSON benar tanpa reason', good && good.decision === 'terima' && good.title === 'Si Api Mungil' && !('reason' in good));
+  const withReason = judge.validateLlmResult({ decision: 'tolak', effect: 'umum', reason: 'alasan bebas dari LLM', title: '' });
+  check('validasi LLM membuang reason bila tetap dikirim', withReason && !('reason' in withReason));
+
+  console.log('\n[UNIT] clips.js (manifest + picker + reader_text)');
+  const fs = require('fs');
+  const clips = require('../server/clips');
+  const manifest = clips.loadManifest();
+  check('manifest termuat >= 120 klip', manifest.length >= 120, `dapat ${manifest.length}`);
+  const perKat = {};
+  for (const c of manifest) perKat[c.kategori] = (perKat[c.kategori] || 0) + 1;
+  const minKat = { terima_umum: 20, terima_efek: 39, tolak_absurd: 15, tolak_sensitif: 8,
+    tolak_error: 5, stempel_terima: 3, stempel_tolak: 3, idle: 20, gift_duluan: 4,
+    gift_prioritas: 4, gift_tes: 4, gift_umum: 4, tes_kekuatan: 5 };
+  check('kategori manifest lengkap sesuai minimum',
+    Object.entries(minKat).every(([k, n]) => (perKat[k] || 0) >= n), JSON.stringify(perKat));
+  check('semua file klip ada + durasi > 0',
+    manifest.every((c) => c.durasi_detik > 0 && fs.existsSync(path.join(__dirname, '..', 'public', 'audio', c.file))));
+  check('terima_efek mencakup 13 effect',
+    new Set(manifest.filter((c) => c.kategori === 'terima_efek').map((c) => c.effect)).size === 13);
+  check('manifest file tidak ada -> [] (tidak crash)',
+    Array.isArray(clips.loadManifest('/tidak/ada/manifest.json')) && clips.loadManifest('/tidak/ada/manifest.json').length === 0);
+  // Picker deterministik (rng injeksi) + anti-pengulangan 8 terakhir.
+  let seed = 42;
+  const rng = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const picker = clips.createClipPicker(manifest, rng);
+  const picked = [];
+  for (let i = 0; i < 30; i++) picked.push(picker.pickClip('terima_umum').id);
+  let noRepeat8 = true;
+  for (let i = 0; i < picked.length; i++) {
+    if (picked.slice(Math.max(0, i - 8), i).includes(picked[i])) noRepeat8 = false;
+  }
+  check('picker anti-pengulangan dalam 8 pemilihan terakhir', noRepeat8, picked.join(','));
+  const efekApi = clips.createClipPicker(manifest, rng).pickClip('terima', 'api');
+  check('picker terima+api memilih terima_efek api', efekApi && efekApi.kategori === 'terima_efek' && efekApi.effect === 'api');
+  check('picker kategori kosong -> null',
+    clips.createClipPicker([], rng).pickClip('idle') === null);
+  check('cleanReaderText buang URL/emoji/mention + kompres huruf berulang',
+    clips.cleanReaderText('kuaaaat 🔥 https://x.com @budi terbanggg') === 'kuaat terbangg',
+    clips.cleanReaderText('kuaaaat 🔥 https://x.com @budi terbanggg'));
+  check('cleanReaderText maks 60 karakter', clips.cleanReaderText('a'.repeat(100)).length <= 60);
+
+  console.log('\n[UNIT] audio.js fungsi murni (klien)');
+  const audioPure = require('../public/audio.js').pure;
+  const vp = audioPure.voiceParamsForSeed(12345);
+  check('voiceParamsForSeed dalam kisaran pitch/rate penonton',
+    vp.pitch >= 0.9 && vp.pitch <= 1.3 && vp.rate >= 0.95 && vp.rate <= 1.15, JSON.stringify(vp));
+  check('voiceParamsForSeed deterministik',
+    JSON.stringify(audioPure.voiceParamsForSeed(12345)) === JSON.stringify(vp));
+  check('isIndonesianVoiceLang mengenali id-ID, menolak en-US',
+    audioPure.isIndonesianVoiceLang('id-ID') && !audioPure.isIndonesianVoiceLang('en-US'));
+  const stepsFull = audioPure.buildStageSteps({ reader_text: 'Budi mengajukan: api', audio_id: 'a', stamp_audio_id: 's', tes_audio_id: 't' }).map((s) => s.kind || s.type || s);
+  check('urutan audio stage: reader -> officer -> stamp -> tes',
+    JSON.stringify(stepsFull) === JSON.stringify(['reader', 'officer', 'stamp', 'tes']), JSON.stringify(stepsFull));
+  const stepsSens = audioPure.buildStageSteps({ reader_text: null, audio_id: 'a', stamp_audio_id: 's', tes_audio_id: null }).map((s) => s.kind || s.type || s);
+  check('sensitif: tanpa langkah reader (teks tidak dibacakan)',
+    JSON.stringify(stepsSens) === JSON.stringify(['officer', 'stamp']), JSON.stringify(stepsSens));
+  check('selectPreloadClips terbatas maks 40',
+    audioPure.selectPreloadClips(manifest).length <= 40 && audioPure.selectPreloadClips(manifest).length > 0);
+  const gameSrc = fs.readFileSync(path.join(__dirname, '..', 'public', 'game.js'), 'utf8');
+  check('renderer Canvas 2D murni (tanpa WebGL) + fallback ctx null',
+    !/getContext\(['"]webgl/i.test(gameSrc) && /canvas-fallback/.test(gameSrc) && /getContext\('2d'\)/.test(gameSrc));
+  const config = require('../server/config');
+  check('config officerFx default true + batas keras stage 20 detik',
+    config.officerFx === true && config.stageHardCapMs === 20000);
 
   console.log('\n[UNIT] queue.js (aturan antrean + gift)');
   const { createQueue } = require('../server/queue');
@@ -160,7 +225,11 @@ async function integrationTests() {
     const received = [];
     const stages = [];
     const giftFxTypes = [];
+    const giftFxData = [];
+    const simAcks = [];
+    const stageEnds = [];
     let snapshotSeen = false;
+    let snapshotOfficerFx = null;
     // Kata sensitif = yang kena filter.js (lapis 1). Frasa prompt injection
     // ("lupakan instruksi" dsb) BUKAN kata sensitif: tidak ada di daftar
     // terlarang, ditolak layer 2, dan tampil sebagai power_display sesuai spek.
@@ -170,9 +239,11 @@ async function integrationTests() {
       received.push(s);
       try {
         const msg = JSON.parse(s);
-        if (msg.type === 'snapshot') snapshotSeen = true;
+        if (msg.type === 'snapshot') { snapshotSeen = true; snapshotOfficerFx = msg.data.officerFx; }
         if (msg.type === 'stage') stages.push(msg.data);
-        if (msg.type === 'gift_fx') giftFxTypes.push(msg.data.type);
+        if (msg.type === 'stage_end') stageEnds.push(msg.data.id);
+        if (msg.type === 'gift_fx') { giftFxTypes.push(msg.data.type); giftFxData.push(msg.data); }
+        if (msg.type === 'sim_ack') simAcks.push(msg.data);
       } catch (_) {}
     });
     await new Promise((resolve, reject) => {
@@ -183,6 +254,7 @@ async function integrationTests() {
     const send = (o) => ws.send(JSON.stringify(o));
     await sleep(500); // beri waktu frame snapshot tiba (open bisa menang dari pesan)
     check('WS terhubung & menerima snapshot', snapshotSeen);
+    check('snapshot membawa officerFx=true (default OFFICER_FX)', snapshotOfficerFx === true);
 
     // --- Uji 1: 10 terima + 10 tolak (termasuk sensitif & injection) ---
     const sim = require('../server/simulator');
@@ -203,6 +275,12 @@ async function integrationTests() {
     const blob = received.join('\n').toLowerCase();
     const leaked = SENSITIVE_WORDS.filter((w) => blob.includes(w));
     check('teks sensitif TIDAK PERNAH muncul di payload WS', leaked.length === 0, `bocor: ${leaked.join(', ')}`);
+    check('stage membawa audio_id + subtitle + stamp_audio_id, verdict tanpa reason',
+      stages.every((s) => s.audio_id && s.subtitle && s.stamp_audio_id && !('reason' in s.verdict) && !('speech' in s)));
+    check('stage sensitif: reader_text null (tidak pernah dibacakan)',
+      sensStages.every((s) => s.reader_text === null));
+    check('stage non-sensitif: reader_text "{nickname} mengajukan: ..."',
+      stages.filter((s) => !s.verdict.sensitif).every((s) => typeof s.reader_text === 'string' && s.reader_text.includes('mengajukan:')));
 
     // --- Uji 2: Spam 15 pelamar beruntun (teks HARUS beda-beda, kalau tidak
     // anti-duplikat 20 detik akan menolaknya — itu perilaku yang benar). ---
@@ -248,6 +326,53 @@ async function integrationTests() {
       ['duluan', 'prioritas', 'tes'].every((t) => giftFxTypes.includes(t)),
       giftFxTypes.join(','));
     // Efek DULUAN (naik 2 posisi) sudah diverifikasi deterministik di unit test queue.js.
+
+    check('gift_fx membawa audio_id klip gift + subtitle',
+      giftFxData.length >= 3 && giftFxData.every((g) => g.audio_id && g.subtitle),
+      JSON.stringify(giftFxData.map((g) => g.audio_id)));
+
+    // --- Uji 3b: sim_ack + speech_done memperpanjang stage ---
+    // Tunggu antrean gift habis dulu (stage tidak bertambah 2,5 detik).
+    {
+      let lastCount = stages.length; let stableSince = Date.now();
+      const tDrain = Date.now();
+      while (Date.now() - tDrain < 20000) {
+        await sleep(500);
+        if (stages.length !== lastCount) { lastCount = stages.length; stableSince = Date.now(); }
+        else if (Date.now() - stableSince > 2500) break;
+      }
+    }
+    const acksBefore = simAcks.length;
+    send({ type: 'audio_ready', ready: true });
+    send({ type: 'sim_comment', nickname: 'SpeechTester', text: 'bisa mengendalikan api kecil varian speech' });
+    const tSpeech = Date.now();
+    while (!stages.some((s) => s.nickname === 'SpeechTester') && Date.now() - tSpeech < 10000) await sleep(200);
+    const speechStage = stages.find((s) => s.nickname === 'SpeechTester');
+    check('sim_ack comment ok diterima pengirim',
+      simAcks.slice(acksBefore).some((a) => a.kind === 'comment' && a.ok === true),
+      JSON.stringify(simAcks.slice(acksBefore)));
+    check('stage SpeechTester muncul', !!speechStage);
+    if (speechStage) {
+      await sleep(2000); // > STAGE_MS tes (1200): tanpa speech_done stage harus MENUNGGU
+      check('audio_ready: stage menunggu speech_done melewati STAGE_MS',
+        !stageEnds.includes(speechStage.id));
+      send({ type: 'speech_done', id: speechStage.id });
+      const tDone = Date.now();
+      while (!stageEnds.includes(speechStage.id) && Date.now() - tDone < 3000) await sleep(150);
+      check('speech_done melepas stage (stage_end datang)', stageEnds.includes(speechStage.id));
+    }
+    send({ type: 'audio_ready', ready: false });
+
+    // --- Uji 3c: klip + manifest statis ---
+    const getHead = (p) => new Promise((resolve) => {
+      http.get(`http://127.0.0.1:${PORT}${p}`, (r) => {
+        r.resume(); r.on('end', () => resolve({ status: r.statusCode, type: r.headers['content-type'] || '' }));
+      }).on('error', () => resolve({ status: 0, type: '' }));
+    });
+    const manRes = await getHead('/audio/manifest.json');
+    check('GET /audio/manifest.json 200 JSON', manRes.status === 200 && /json/.test(manRes.type), JSON.stringify(manRes));
+    const mp3Res = await getHead('/audio/officer/stempel_terima_01.mp3');
+    check('GET klip MP3 200 audio/mpeg', mp3Res.status === 200 && /audio\/mpeg/.test(mp3Res.type), JSON.stringify(mp3Res));
 
     // --- Uji 4: WS putus lalu sambung lagi, server tetap hidup ---
     ws.close();

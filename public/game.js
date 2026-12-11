@@ -1,11 +1,25 @@
 'use strict';
 /* game.js — Akademi Superhero (Canvas 2D, 540x960 logis, 9:16).
-   Semua visual digambar lewat kode. Tanpa aset eksternal.
-   State machine klien: idle -> jalan -> baca -> stempel -> demo -> keluar. */
+   Semua visual digambar lewat kode. Tanpa aset eksternal, TANPA WebGL.
+   State machine klien: idle -> jalan -> baca -> stempel -> demo -> keluar.
+   Suara: urutan audio.js (bacaan penonton -> klip petugas -> klip stempel
+   -> klip tes). Bila suara belum aktif (MULAI belum diklik) atau mute:
+   timing visual lama (stempel di ~60% stageMs) dan TIDAK mengirim
+   audio_ready/speech_done — server hanya menunggu speech_done bila klien
+   menyatakan suara aktif. Setelah MULAI: kirim audio_ready + preload. */
 (function () {
   const W = 540, H = 960;
   const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  if (!ctx) {
+    // Fallback renderer: Canvas 2D murni, tidak ada WebGL. Bila context 2d
+    // tidak tersedia, tampilkan pesan teks — jangan crash.
+    const fb = document.getElementById('canvas-fallback');
+    if (fb) fb.hidden = false;
+    const ov = document.getElementById('start-overlay');
+    if (ov) ov.style.display = 'none';
+    return;
+  }
   const params = new URLSearchParams(location.search);
   const SIM_MODE = params.get('sim') === '1';
   const DEBUG_MODE = params.get('debug') === '1';
@@ -55,13 +69,17 @@
   let stats = { diterima: 0, ditolak: 0, antrean: 0, murid: [] };
   let giftThresholds = { duluan: [1, 9], prioritas: [10, 99], tes: 100 };
   let simEnabled = false;
+  let officerFx = true;
+  let mutedState = false;
 
   let stage = null;        // data event "stage" aktif
   let stageT0 = 0;         // waktu mulai stage (performance.now)
   let stampShown = false;
   let stampAt = 0;
-  let spoken = false;
+  let spoken = false;        // urutan suara stage sudah dimulai
   let demoStarted = false;
+  let demoStartedAt = 0;
+  let lastFootstepAt = 0;
   let subtitle = '';
   let subtitleUntil = 0;
   let idleLine = 'Ayo ketik kekuatan supermu di komentar!';
@@ -81,6 +99,65 @@
   let titlePopup = null;   // {text, until}
   let blinkAt = 0;
   let captainBlink = false;
+
+  // ---------- Suara: handler dari audio.js ----------
+  function audioActive() {
+    return started && !mutedState && window.AkademiAudio && AkademiAudio.isActive();
+  }
+  function applyOfficerFx(d) {
+    if (d && d.officer_fx !== undefined) officerFx = d.officer_fx !== false;
+    if (d && d.officerFx !== undefined) officerFx = d.officerFx !== false;
+    if (window.AkademiAudio) AkademiAudio.setOfficerFx(officerFx);
+  }
+  if (window.AkademiAudio) {
+    AkademiAudio.setHandlers({
+      // Subtitle = teks klip yang sedang diputar (stage/gift/idle/toast).
+      onSubtitle: (text) => {
+        subtitle = text || '';
+        subtitleUntil = text ? performance.now() + 20000 : 0;
+      },
+      // Mulut Kapten hanya bergerak saat klip petugas/gift/idle bunyi
+      // (bukan saat bacaan penonton).
+      onSpeaking: (on) => { speaking = !!on; },
+    });
+  }
+
+  /** Tampilkan stempel visual (idempotent). sfx=false bila audio.js yang
+   *  memainkan thud/fanfare/buzzer sinkron dengan klip stempel. */
+  function showStamp(withSfx) {
+    if (!stage || stampShown) return;
+    stampShown = true;
+    stampAt = performance.now();
+    shakeUntil = stampAt + 220; shakeMag = 5;
+    const v = stage.verdict;
+    if (withSfx && window.AkademiAudio) {
+      AkademiAudio.thud();
+      if (v.decision === 'terima') AkademiAudio.accept(); else AkademiAudio.reject();
+    }
+    if (v.decision === 'terima') {
+      confetti(270, 300, 40);
+      if (v.title) titlePopup = { text: v.title, until: stampAt + 2600 };
+    }
+    // Demo langsung mulai, kecuali ada klip tes yang memicunya (audio aktif).
+    const waitsTes = audioActive() && (stage.tes_audio_id || stage.tes_text);
+    if (!waitsTes) startDemo();
+  }
+  /**
+   * Nyatakan suara aktif ke server. Bila stage sedang jalan tetapi urutan
+   * suaranya tidak akan diputar (MULAI/unmute di tengah stage setelah
+   * timing visual berjalan), kirim speech_done sekalian agar server tidak
+   * menunggu sampai batas keras.
+   */
+  function declareAudioReady() {
+    sendWs({ type: 'audio_ready', ready: true });
+    const seqActive = window.AkademiAudio && AkademiAudio.isStageSequenceActive();
+    if (stage && spoken && !seqActive) sendWs({ type: 'speech_done', id: stage.id });
+  }
+  function startDemo() {
+    if (demoStarted) return;
+    demoStarted = true;
+    demoStartedAt = performance.now();
+  }
 
   // ---------- Partikel (pool maks 150) ----------
   const MAX_PARTICLES = 150;
@@ -609,50 +686,59 @@
       const elapsed = now - stageT0;
       const stageMs = stage.stageMs || 9000;
       if (elapsed < 1200) {
-        // berjalan dari antrean ke meja
+        // berjalan dari antrean ke meja (+ langkah kaki ringan)
         const t = elapsed / 1200;
         applicantX = -60 + (270 + 60) * t;
         applicantY = 0;
         applicantRot = 0;
+        if (audioActive() && now - lastFootstepAt > 280) {
+          lastFootstepAt = now;
+          AkademiAudio.footstep();
+        }
       } else {
         applicantX = 270;
-        if (!spoken) {
+        if (!spoken && !stampShown) {
           spoken = true;
-          speaking = true;
-          subtitle = stage.speech || '';
-          subtitleUntil = now + stageMs * 0.6;
-          if (window.AkademiAudio) AkademiAudio.speak(stage.speech || '');
-          setTimeout(() => { speaking = false; }, Math.min(5000, stageMs * 0.55));
+          if (audioActive()) {
+            // Urutan suara penuh; stempel/demo sinkron via callback.
+            const stageId = stage.id;
+            AkademiAudio.playStage(stage, {
+              onStamp: () => { if (stage && stage.id === stageId) showStamp(false); },
+              onDemo: () => { if (stage && stage.id === stageId) startDemo(); },
+              onDone: () => sendWs({ type: 'speech_done', id: stageId }),
+            });
+          } else {
+            // Suara belum aktif / mute: subtitle teks saja, timing visual
+            // lama, dan TIDAK mengirim audio_ready/speech_done.
+            subtitle = stage.subtitle || '';
+            subtitleUntil = now + stageMs * 0.6;
+          }
         }
-        if (!stampShown && elapsed >= stageMs * 0.6) {
-          stampShown = true;
-          stampAt = now;
-          shakeUntil = now + 220; shakeMag = 5;
-          const v = stage.verdict;
-          if (window.AkademiAudio) {
-            AkademiAudio.thud();
-            if (v.decision === 'terima') AkademiAudio.accept(); else AkademiAudio.reject();
+        if (!stampShown) {
+          if (!audioActive() && elapsed >= stageMs * 0.6) {
+            showStamp(true);
+          } else if (audioActive() && elapsed >= 15000) {
+            // Pengaman: urutan suara macet -> stempel tetap tampil sebelum
+            // batas keras server (20 detik).
+            showStamp(true);
+            startDemo();
           }
-          if (v.decision === 'terima') {
-            confetti(270, 300, 40);
-            if (v.title) titlePopup = { text: v.title, until: now + 2600 };
-          }
-          demoStarted = true;
         }
         if (stampShown) {
           const v = stage.verdict;
           const demoLen = stage.priority === 'tes' ? 3500 : 1500;
+          const demoElapsed = demoStarted ? now - demoStartedAt : -1;
           if (v.decision === 'terima') {
             // pelamar melewati gerbang
             const t = Math.min(1, (now - stampAt) / 900);
             applicantX = 270 + t * 40;
             applicantY = -t * 60;
-            if (now - lastEffectSpawn > 120 && now - stampAt < demoLen) {
+            if (demoStarted && now - lastEffectSpawn > 120 && demoElapsed < demoLen) {
               lastEffectSpawn = now;
               spawnEffect(v.effect, applicantX, 520 + applicantY, stage.priority === 'tes');
             }
-            if (v.effect === 'terbang') applicantFloat = -18 * Math.sin((now - stampAt) / 300);
-            if (v.effect === 'tak_terlihat' && now - stampAt > demoLen) applicantAlpha = 1;
+            if (v.effect === 'terbang' && demoStarted) applicantFloat = -18 * Math.sin(demoElapsed / 300);
+            if (v.effect === 'tak_terlihat' && demoStarted && demoElapsed > demoLen) applicantAlpha = 1;
           } else {
             // terpental keluar berputar + awan debu
             const t = Math.min(1, (now - stampAt) / 700);
@@ -661,7 +747,7 @@
             if (t > 0 && t < 0.3 && Math.random() < 0.5) {
               spawn({ x: applicantX, y: 540, vx: (Math.random() - 0.5) * 40, vy: -30, life: 0.7, size: 8 + Math.random() * 8, color: '#d6c9a8', shape: 'circle' });
             }
-            if (stage.priority === 'tes' && !stage._failPop && t > 0.4) {
+            if (stage.priority === 'tes' && demoStarted && !stage._failPop && t > 0.4) {
               stage._failPop = true;
               spawnEffect('api', applicantX, 520, false);
               toastText = 'Demo gagal! Kekuatannya meletup kecil...';
@@ -765,7 +851,11 @@
     try {
       ws = new WebSocket(`${proto}//${location.host}/ws`);
     } catch (_) { scheduleWs(); return; }
-    ws.onopen = () => { if (wsTimer) { clearTimeout(wsTimer); wsTimer = null; } };
+    ws.onopen = () => {
+      if (wsTimer) { clearTimeout(wsTimer); wsTimer = null; }
+      // Koneksi baru: nyatakan lagi suara aktif bila MULAI sudah diklik.
+      if (started && !mutedState) declareAudioReady();
+    };
     ws.onclose = () => scheduleWs();
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
     ws.onmessage = (ev) => {
@@ -790,6 +880,7 @@
         if (d.stats) stats = { ...stats, ...d.stats };
         if (d.giftThresholds) giftThresholds = d.giftThresholds;
         simEnabled = !!d.simEnabled;
+        applyOfficerFx(d);
         if (SIM_MODE && simEnabled) document.getElementById('sim-panel').classList.add('open');
         if (DEBUG_MODE) document.getElementById('debug').classList.add('open');
         break;
@@ -801,11 +892,15 @@
         queueNext = d.next || [];
         break;
       case 'stage': {
+        if (window.AkademiAudio) AkademiAudio.cancelSequence();
         stage = d;
+        applyOfficerFx(d);
         stageT0 = performance.now();
         stampShown = false;
         spoken = false;
         demoStarted = false;
+        demoStartedAt = 0;
+        speaking = false;
         applicantX = -60; applicantY = 0; applicantRot = 0; applicantAlpha = 1; applicantFloat = 0;
         cardX = -560;
         // animasi kartu slide-in
@@ -819,7 +914,11 @@
       }
       case 'stage_end':
         if (stage && stage.id === d.id) {
+          // Antrean audio dibatalkan bersih; tidak kirim speech_done
+          // (server sudah mengakhiri stage).
+          if (window.AkademiAudio) AkademiAudio.cancelSequence();
           stage = null;
+          speaking = false;
           subtitle = '';
           applicantAlpha = 1;
           applicantFloat = 0;
@@ -834,16 +933,39 @@
         break;
       case 'gift_fx':
         giftFx = { kind: d.type, nickname: d.nickname || '', until: performance.now() + 2200 };
-        if (window.AkademiAudio) AkademiAudio.giftDing();
+        applyOfficerFx(d);
+        if (window.AkademiAudio) {
+          AkademiAudio.giftDing(d.type); // ding tetap bunyi
+          // Klip gift hanya bila suara aktif & tidak ada urutan stage.
+          if (audioActive() && !stage) AkademiAudio.playAnnouncement(d);
+        }
         if (d.type === 'terimakasih') confetti(270, 420, 16);
         if (d.type === 'tes') confetti(270, 380, 30);
         break;
       case 'toast':
         toastText = d.text || '';
         toastUntil = performance.now() + 3500;
+        applyOfficerFx(d);
+        if (window.AkademiAudio && audioActive() && !stage) {
+          AkademiAudio.giftDing('umum');
+          AkademiAudio.playAnnouncement(d);
+        }
         break;
       case 'idle':
         idleLine = d.line || idleLine;
+        applyOfficerFx(d);
+        // Klip idle berkala; audio.js menjaga jeda min ~12 detik antar klip.
+        if (window.AkademiAudio && audioActive() && !stage) {
+          AkademiAudio.playAnnouncement(d, { idle: true });
+        }
+        break;
+      case 'sim_ack':
+        if (SIM_MODE) {
+          toastText = d.ok
+            ? `Simulasi ${d.kind} diterima${d.effect ? ': ' + d.effect : ''}`
+            : `Simulasi ${d.kind} ditolak: ${d.reason || 'gagal'}`;
+          toastUntil = performance.now() + 1800;
+        }
         break;
       default:
         break;
@@ -854,7 +976,10 @@
   // ---------- Tombol MULAI ----------
   document.getElementById('start-btn').addEventListener('click', () => {
     started = true;
+    // unlock = aktifkan suara + mulai preload klip; lalu nyatakan ke server
+    // bahwa suara aktif (server boleh menunggu speech_done).
     if (window.AkademiAudio) AkademiAudio.unlock();
+    if (!mutedState) declareAudioReady();
     requestWakeLock();
     document.getElementById('start-overlay').style.display = 'none';
     toastText = 'Selamat datang di Akademi Superhero!';
@@ -874,6 +999,18 @@
       if (taps.length >= 3) {
         taps = [];
         const m = window.AkademiAudio ? AkademiAudio.toggleMute() : false;
+        mutedState = m;
+        if (m) {
+          // Mute membatalkan antrean audio + speechSynthesis (audio.js).
+          // Bila mute di tengah stage: kirim speech_done agar server tidak
+          // menunggu sia-sia, dan audio_ready ready:false agar stage
+          // berikutnya tidak ditunggu. Visual lanjut timing lama.
+          speaking = false;
+          if (stage) sendWs({ type: 'speech_done', id: stage.id });
+          sendWs({ type: 'audio_ready', ready: false });
+        } else if (started) {
+          declareAudioReady();
+        }
         toastText = m ? 'Suara: MATI' : 'Suara: NYALA';
         toastUntil = performance.now() + 1500;
       }

@@ -12,13 +12,26 @@
  * - DULUAN 1-9: naik 2 posisi. PRIORITAS 10-99: ke terdepan + lencana.
  * - TES 100+: seperti prioritas + demo panjang. Tanpa pelamar -> toast.
  *
- * Loop: ambil terdepan -> judge -> kirim "stage" -> tunggu STAGE_MS ->
- * "stage_end" -> lanjut. Saat satu pelamar di panggung, pelamar berikut
- * langsung dinilai di latar belakang (pre-fetch) agar tidak ada jeda.
+ * Loop: ambil terdepan -> judge -> kirim "stage" -> tunggu -> "stage_end"
+ * -> lanjut. Saat satu pelamar di panggung, pelamar berikut langsung
+ * dinilai di latar belakang (pre-fetch) agar tidak ada jeda.
+ *
+ * SUARA: petugas = klip MP3 rekaman (clips.js dari manifest); komentar
+ * penonton dibacakan Web Speech di HP klien (reader_text). Payload stage
+ * membawa audio_id/subtitle (klip petugas), stamp_audio_id/stamp_text,
+ * tes_audio_id/tes_text (khusus priority 'tes'), reader_text, officer_fx.
+ * Verdict di payload TANPA reason dan tanpa penanda error internal.
+ *
+ * speech_done: stage menunggu max(STAGE_MS, speech_done) dengan batas
+ * keras config.stageHardCapMs (20 detik) — TAPI hanya menunggu speech_done
+ * bila klien menyatakan suara aktif lewat setAudioReady(true) (pesan WS
+ * "audio_ready"). Bila suara tidak aktif, stage berakhir di STAGE_MS
+ * seperti biasa. Admin skip memotong kapan pun.
  */
 const config = require('./config');
 const { displayName, normalize } = require('./filter');
 const { judgePower } = require('./judge');
+const { loadManifest, createClipPicker, cleanReaderText, fallbackSubtitle } = require('./clips');
 
 let nextId = 1;
 
@@ -46,14 +59,21 @@ const IDLE_LINES = [
   'Akademi butuh murid baru! Ayo daftar!',
 ];
 
-function createQueue({ emit, state }) {
+function createQueue({ emit, state, clipPicker }) {
+  // Manifest klip dimuat sekali saat start; kosong/rusak -> picker null-safe
+  // (audio_id null, subtitle fallback generik). clipPicker bisa diinjeksi tes.
+  const picker = clipPicker || createClipPicker(loadManifest());
   const applicants = [];            // urutan antrean (status menunggu/dinilai/panggung)
   const cooldowns = new Map();      // userId -> timestamp boleh melamar lagi
   const recentTexts = [];           // [{ norm, at }] untuk anti-duplikat
   let current = null;               // pelamar yang sedang di panggung
   let skipRequested = false;
   let processing = false;
-  let lastIdleAt = 0;
+  // Idle pertama ~2 detik setelah start (bukan langsung, agar klien yang
+  // baru connect sempat menerimanya), berikutnya berkala ~14 detik.
+  let lastIdleAt = Date.now() - 12000;
+  let audioReady = false;     // klien menyatakan suara aktif (audio_ready)
+  let speechDoneForId = null; // id stage yang urutan suaranya sudah selesai
 
   function queueSnapshot() {
     return {
@@ -63,6 +83,26 @@ function createQueue({ emit, state }) {
         .slice(0, 5)
         .map((a) => ({ nickname: a.displayNickname, priority: a.priority })),
     };
+  }
+
+  /** Pilih klip -> { audio_id, subtitle } (null + fallback bila tak ada). */
+  function clipFields(kategori, effect) {
+    let clip = null;
+    try { clip = picker.pickClip(kategori, effect); } catch (_) { clip = null; }
+    return {
+      audio_id: clip ? clip.id : null,
+      subtitle: clip ? clip.teks : fallbackSubtitle(kategori),
+    };
+  }
+
+  function emitGiftFx(type, nickname) {
+    const kategori = {
+      duluan: 'gift_duluan', prioritas: 'gift_prioritas',
+      tes: 'gift_tes', terimakasih: 'gift_umum',
+    }[type] || 'gift_umum';
+    emit('gift_fx', {
+      type, nickname, ...clipFields(kategori), officer_fx: config.officerFx,
+    });
   }
 
   function findActive(userId) {
@@ -137,7 +177,7 @@ function createQueue({ emit, state }) {
 
       // Gift untuk pelamar yang sedang di panggung: confetti + terima kasih saja.
       if (current && current.userId === userId) {
-        emit('gift_fx', { type: 'terimakasih', nickname: current.displayNickname });
+        emitGiftFx('terimakasih', current.displayNickname);
         return { ok: true, effect: 'terimakasih' };
       }
 
@@ -145,7 +185,11 @@ function createQueue({ emit, state }) {
         (a) => a.userId === userId && a.status === 'menunggu'
       );
       if (idx === -1) {
-        emit('toast', { text: `Terima kasih ${nickname}! Ketik kekuatan supermu di komentar` });
+        emit('toast', {
+          text: `Terima kasih ${nickname}! Ketik kekuatan supermu di komentar`,
+          ...clipFields('gift_umum'),
+          officer_fx: config.officerFx,
+        });
         return { ok: true, effect: 'tanpa_pelamar' };
       }
 
@@ -154,7 +198,7 @@ function createQueue({ emit, state }) {
         applicant.priority = 'tes';
         applicants.splice(idx, 1);
         applicants.unshift(applicant);
-        emit('gift_fx', { type: 'tes', nickname: applicant.displayNickname });
+        emitGiftFx('tes', applicant.displayNickname);
         emit('queue', queueSnapshot());
         return { ok: true, effect: 'tes' };
       }
@@ -162,7 +206,7 @@ function createQueue({ emit, state }) {
         applicant.priority = 'prioritas';
         applicants.splice(idx, 1);
         applicants.unshift(applicant);
-        emit('gift_fx', { type: 'prioritas', nickname: applicant.displayNickname });
+        emitGiftFx('prioritas', applicant.displayNickname);
         emit('queue', queueSnapshot());
         return { ok: true, effect: 'prioritas' };
       }
@@ -170,7 +214,7 @@ function createQueue({ emit, state }) {
         const newIdx = Math.max(0, idx - config.giftDuluanSteps);
         applicants.splice(idx, 1);
         applicants.splice(newIdx, 0, applicant);
-        emit('gift_fx', { type: 'duluan', nickname: applicant.displayNickname });
+        emitGiftFx('duluan', applicant.displayNickname);
         emit('queue', queueSnapshot());
         return { ok: true, effect: 'duluan' };
       }
@@ -189,21 +233,13 @@ function createQueue({ emit, state }) {
       return verdict;
     } catch (err) {
       console.warn(`[queue] judge gagal: ${err.message}`);
+      // Penanda INTERNAL error:true -> klip tolak_error; tidak ke klien.
       const verdict = {
-        decision: 'tolak', sensitif: false, effect: 'umum',
-        reason: 'Petugas lagi pusing, coba lagi nanti ya!', title: '',
+        decision: 'tolak', sensitif: false, effect: 'umum', title: '', error: true,
       };
       applicant.verdict = verdict;
       return verdict;
     }
-  }
-
-  function buildSpeech(applicant, verdict) {
-    const name = applicant.displayNickname;
-    if (verdict.decision === 'terima') {
-      return `Selamat, ${name}! Kamu resmi jadi ${verdict.title || 'murid akademi'}! ${verdict.reason}`;
-    }
-    return `Maaf, ${name}. ${verdict.reason}`;
   }
 
   function sleep(ms) {
@@ -218,11 +254,17 @@ function createQueue({ emit, state }) {
       try {
         const next = applicants.find((a) => a.status === 'menunggu');
         if (!next) {
-          // Antrean kosong -> kirim idle paling cepat tiap 20 detik.
+          // Antrean kosong -> kirim idle berkala ~14 detik.
           const now = Date.now();
-          if (now - lastIdleAt > 20000) {
+          if (now - lastIdleAt > 14000) {
             lastIdleAt = now;
-            emit('idle', { line: IDLE_LINES[Math.floor(Math.random() * IDLE_LINES.length)] });
+            const f = clipFields('idle');
+            const line = f.audio_id
+              ? f.subtitle
+              : IDLE_LINES[Math.floor(Math.random() * IDLE_LINES.length)];
+            emit('idle', {
+              line, audio_id: f.audio_id, subtitle: line, officer_fx: config.officerFx,
+            });
           }
           await sleep(1000);
           continue;
@@ -246,6 +288,29 @@ function createQueue({ emit, state }) {
           ? '(kekuatan disembunyikan)'
           : sanitizeText(current.power, 60);
 
+        // Pemilihan klip petugas:
+        // terima -> terima_efek[effect] || terima_umum;
+        // tolak+sensitif -> tolak_sensitif; tolak+error -> tolak_error;
+        // tolak lain -> tolak_absurd.
+        const mainKategori = verdict.decision === 'terima'
+          ? 'terima'
+          : verdict.sensitif ? 'tolak_sensitif'
+          : verdict.error ? 'tolak_error' : 'tolak_absurd';
+        const mainClip = clipFields(mainKategori, verdict.effect);
+        const stampClip = clipFields(
+          verdict.decision === 'terima' ? 'stempel_terima' : 'stempel_tolak');
+        // Klip tes hanya untuk priority 'tes'; klien memutarnya saat demo
+        // dimulai, setelah klip stempel.
+        const tesClip = current.priority === 'tes'
+          ? clipFields('tes_kekuatan')
+          : { audio_id: null, subtitle: null };
+        // Bacaan penonton: TIDAK untuk teks sensitif. Nickname memakai
+        // displayNickname (sudah "Pelamar Anonim" bila kena filter).
+        const readerText = verdict.sensitif
+          ? null
+          : `${current.displayNickname} mengajukan: ${cleanReaderText(current.power) || 'kekuatan super'}`;
+
+        speechDoneForId = null;
         emit('stage', {
           id: current.id,
           nickname: current.displayNickname,
@@ -256,20 +321,36 @@ function createQueue({ emit, state }) {
           verdict: {
             decision: verdict.decision,
             effect: verdict.effect,
-            reason: verdict.reason,
             title: verdict.title,
             sensitif: verdict.sensitif,
           },
-          speech: sanitizeText(buildSpeech(current, verdict), 200),
+          audio_id: mainClip.audio_id,
+          subtitle: mainClip.subtitle,
+          reader_text: readerText,
+          stamp_audio_id: stampClip.audio_id,
+          stamp_text: stampClip.subtitle,
+          tes_audio_id: tesClip.audio_id,
+          tes_text: tesClip.subtitle,
+          officer_fx: config.officerFx,
           stageMs: config.stageMs,
         });
         emit('queue', queueSnapshot());
 
-        // Tunggu STAGE_MS (atau sampai admin skip).
+        // Tunggu max(STAGE_MS, speech_done) — speech_done hanya ditunggu
+        // bila klien menyatakan suara aktif (audioReady); batas keras
+        // stageHardCapMs untuk perpanjangan karena suara. Admin skip
+        // memotong kapan pun. Bila suara tidak aktif: berakhir di STAGE_MS.
         const started = Date.now();
-        while (Date.now() - started < config.stageMs) {
+        const stageId = current.id;
+        while (true) {
           if (skipRequested) { skipRequested = false; break; }
-          await sleep(100);
+          const elapsed = Date.now() - started;
+          const speechPending = audioReady && speechDoneForId !== stageId;
+          const limit = speechPending
+            ? Math.max(config.stageMs, config.stageHardCapMs)
+            : config.stageMs;
+          if (elapsed >= limit) break;
+          await sleep(50);
         }
 
         // Selesai: perbarui statistik, kirim stage_end, keluarkan dari antrean.
@@ -298,6 +379,7 @@ function createQueue({ emit, state }) {
   }
 
   function resetAll() {
+    if (current) skipRequested = true;
     applicants.length = 0;
     cooldowns.clear();
     recentTexts.length = 0;
@@ -306,6 +388,21 @@ function createQueue({ emit, state }) {
     state.reset();
     emit('queue', queueSnapshot());
     emit('stats', { ...state.snapshot(), antrean: 0 });
+  }
+
+  /** Klien menyatakan suara aktif/tidak (pesan WS "audio_ready"). */
+  function setAudioReady(ready) {
+    audioReady = ready === true;
+    return audioReady;
+  }
+
+  /** Klien selesai memutar urutan suara stage id (pesan WS "speech_done"). */
+  function notifySpeechDone(id) {
+    if (current && Number(id) === current.id) {
+      speechDoneForId = current.id;
+      return true;
+    }
+    return false;
   }
 
   function stats() {
@@ -323,6 +420,8 @@ function createQueue({ emit, state }) {
     judgeApplicant,
     processLoop,
     skipCurrent,
+    setAudioReady,
+    notifySpeechDone,
     resetAll,
     queueSnapshot,
     stats,
@@ -330,4 +429,4 @@ function createQueue({ emit, state }) {
   };
 }
 
-module.exports = { createQueue, sanitizeText, hashSeed };
+module.exports = { createQueue, sanitizeText, hashSeed, IDLE_LINES, cleanReaderText };

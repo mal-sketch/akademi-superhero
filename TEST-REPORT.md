@@ -94,3 +94,81 @@ Lingkungan: Node v24.22.1, tanpa LLM key, tanpa TIKTOK_USERNAME,
    cek snapshot dilakukan sebelum frame tiba, cek gift membaca snapshot
    terakhir setelah loop mengambil pelamar. Semua diperbaiki di `test/test.js`
    (bukan di kode produksi).
+
+---
+
+## Fitur suara: klip petugas + Web Speech komentar (2026-12-11)
+
+Hasil akhir `npm test` setelah fitur suara: **78 lulus, 0 gagal**
+(sebelumnya 48; tes lama yang mengasumsikan kolom `reason` diperbarui ke
+skema verdict baru `{decision,sensitif,effect,title}`).
+
+### Klip petugas (134 klip)
+- Suara konsisten `avocado_v2:magnus`, bahasa `id`, speed 105, direkam
+  offline (tidak ada panggilan TTS saat live). MP3 mono 24 kHz 64 kbps,
+  trim hening + normalisasi -16 LUFS, true peak maks -1,03 dBTP.
+- Per kategori: terima_umum 20, terima_efek 39 (13 effect × 3),
+  tolak_absurd 15, tolak_sensitif 8, tolak_error 5, stempel_terima 3,
+  stempel_tolak 3, idle 20, gift_duluan/prioritas/tes/umum masing-masing 4,
+  tes_kekuatan 5. Total folder `public/audio` 3.101.018 byte (≈2,96 MiB).
+- Audit ffprobe/loudnorm/volumedetect semua klip: durasi 1,14–3,80 detik
+  (rata-rata 2,77 — di atas target 1–2 detik karena suara ini bicara
+  lambat di speed 105; maks 5 detik terpenuhi), loudness -16,57 s.d.
+  -15,40 LUFS, tidak ada klip hening/terpotong. 7 klip yang true peak-nya
+  sempat lewat -1 dBTP dibuat ulang dengan limiter lebih ketat.
+- Generator `tools/generate-officer-clips.js` idempotent (run ulang:
+  134 dilewati, 0 dibuat ulang), paralel maks 4.
+
+### Tes baru yang lulus
+- Manifest valid: ≥120 klip, kategori lengkap sesuai minimum, semua file
+  ada, durasi > 0, terima_efek mencakup 13 effect; manifest tidak ada →
+  `[]` tanpa crash.
+- Picker klip: anti-pengulangan dalam 8 pemilihan terakhir (global),
+  terima+api → klip terima_efek api, kategori kosong → null.
+- Skema penilai baru tanpa `reason`: prompt LLM tidak memintanya, validasi
+  membuang `reason` bila LLM tetap mengirim, fallback/sensitif tanpa reason.
+- `cleanReaderText`: URL/emoji/mention dibuang, huruf berulang dikompres,
+  maks 60 karakter. Stage sensitif `reader_text=null`; non-sensitif
+  `"{nickname} mengajukan: ..."`. Teks sensitif tetap tidak pernah muncul
+  di payload WS mana pun.
+- Urutan audio (fungsi murni klien): reader → officer → stamp → tes;
+  sensitif tanpa langkah reader. Pitch/rate penonton dari hash dalam
+  kisaran dan deterministik; deteksi voice Indonesia; preload maks 40.
+- Integrasi WS: snapshot `officerFx=true`; stage membawa
+  `audio_id`/`subtitle`/`stamp_audio_id` tanpa `reason`/`speech`;
+  `gift_fx` membawa `audio_id`+subtitle; `sim_ack` comment ok;
+  dengan `audio_ready`, stage menunggu `speech_done` melewati `STAGE_MS`
+  lalu `stage_end` datang setelah `speech_done` dikirim;
+  `GET /audio/manifest.json` 200 JSON, `GET` klip MP3 200 `audio/mpeg`.
+- Renderer Canvas 2D murni (tanpa WebGL) + fallback pesan teks bila
+  context 2d null (dicek dari kode + fungsi murni; bukan render browser).
+- Config: `OFFICER_FX` default true, batas keras stage 20 detik
+  (konstanta terverifikasi; menunggu penuh 20 detik tidak dijalankan di tes).
+
+### Uji viewport
+Chromium di VM (`/opt/meta-chromium/chrome`) tidak bisa start standalone
+("Hatch WebGL domain policy is required"), dan tidak ada
+puppeteer/playwright — jadi **screenshot viewport tidak bisa diambil di
+sini**. Yang dilakukan: analisis layout. Canvas logis 540×960 diskalakan
+uniform `min(w/540, h/960)` dan di tengah (flex), jadi elemen di dalam
+canvas tidak berubah posisi relatif pada viewport berapa pun:
+360×800 → canvas 360×640; 390×844 → 390×693; 412×915 → 412×732;
+886×1920 → 886×1575 (margin vertikal hitam di atas/bawah). Overlay MULAI
+fixed inset-0 flex tengah; panel simulasi fixed bawah maks 34vh dengan
+scroll (sengaja menimpa bagian bawah canvas hanya di mode `?sim=1`, di
+luar area siaran). Tidak ditemukan tumpang tindih elemen siaran dari
+analisis ini, tapi ini **bukan** bukti render visual — perlu cek di HP.
+
+### Belum bisa diuji di sini (fitur suara)
+- Kualitas/pelafalan suara klip di HP sungguhan (suara Inggris membaca
+  Bahasa Indonesia; aksen mungkin terdengar — dengarkan beberapa klip
+  sebelum live). Penilaian dari statistik audio: F0 median 104–136 Hz,
+  intonasi bergerak (tidak datar robotik), dinamika rata; karakter megafon
+  datang dari efek WebAudio `OFFICER_FX`, bukan dari klip mentah.
+  TTS yang dipakai hanya punya kontrol speed — tidak ada kontrol
+  gaya/emosi/nada.
+- Suara Indonesia Web Speech di perangkat penonton/HP penyiar.
+- Pemutaran MP3 + megafon + preload + sinkron stempel di browser HP,
+  live TikTok sungguhan, LLM provider sungguhan (jalur `error:true` →
+  klip `tolak_error` terverifikasi lewat kode + picker, bukan LLM gagal
+  beneran di tes integrasi).
