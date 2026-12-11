@@ -85,6 +85,24 @@ async function unitTests() {
     new Set(manifest.filter((c) => c.kategori === 'terima_efek').map((c) => c.effect)).size === 13);
   check('manifest file tidak ada -> [] (tidak crash)',
     Array.isArray(clips.loadManifest('/tidak/ada/manifest.json')) && clips.loadManifest('/tidak/ada/manifest.json').length === 0);
+  // Bundle base64: MP3 yang hilang dipulihkan identik dari clips-bundle.
+  {
+    const os = require('os');
+    const tmpAudio = fs.mkdtempSync(path.join(os.tmpdir(), 'akademi-audio-'));
+    fs.cpSync(path.join(__dirname, '..', 'public', 'audio', 'manifest.json'), path.join(tmpAudio, 'manifest.json'));
+    fs.cpSync(path.join(__dirname, '..', 'public', 'audio', 'clips-bundle'), path.join(tmpAudio, 'clips-bundle'), { recursive: true });
+    const restore = clips.ensureClipsFromBundle(tmpAudio);
+    const sample = manifest[0].file;
+    const identical = fs.readFileSync(path.join(tmpAudio, sample))
+      .equals(fs.readFileSync(path.join(__dirname, '..', 'public', 'audio', sample)));
+    check('ensureClipsFromBundle memulihkan semua MP3 identik',
+      restore.restored === manifest.length && restore.missing === 0 && identical,
+      JSON.stringify(restore));
+    const again = clips.ensureClipsFromBundle(tmpAudio);
+    check('ensureClipsFromBundle idempotent (sudah ada tidak ditimpa)',
+      again.restored === 0 && again.alreadyThere === manifest.length, JSON.stringify(again));
+    fs.rmSync(tmpAudio, { recursive: true, force: true });
+  }
   // Picker deterministik (rng injeksi) + anti-pengulangan 8 terakhir.
   let seed = 42;
   const rng = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };

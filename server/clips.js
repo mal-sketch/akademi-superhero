@@ -155,6 +155,55 @@ function cleanReaderText(text) {
   return s;
 }
 
+/**
+ * Pulihkan file MP3 klip dari bundle base64 teks
+ * (public/audio/clips-bundle/bundle-*.json, dibuat tools/pack-officer-clips.js)
+ * bila file MP3 belum ada di disk — mis. impor segar dari GitHub di Bonto,
+ * karena jalur push yang tersedia hanya membawa teks, bukan biner MP3.
+ * Hanya menulis file yang tercantum di manifest dan belum ada.
+ * Tidak pernah throw; mengembalikan { restored, alreadyThere, missing }.
+ */
+function ensureClipsFromBundle(audioDir) {
+  const dir = audioDir || path.join(__dirname, '..', 'public', 'audio');
+  const result = { restored: 0, alreadyThere: 0, missing: 0 };
+  try {
+    const clips = loadManifest(path.join(dir, 'manifest.json'));
+    if (!clips.length) return result;
+    const need = [];
+    for (const clip of clips) {
+      if (fs.existsSync(path.join(dir, clip.file))) result.alreadyThere += 1;
+      else need.push(clip.file);
+    }
+    if (!need.length) return result;
+
+    const bundleDir = path.join(dir, 'clips-bundle');
+    const bundle = {};
+    let bundleFiles = [];
+    try {
+      bundleFiles = fs.readdirSync(bundleDir)
+        .filter((f) => /^bundle-\d+\.json$/.test(f))
+        .sort();
+    } catch (_) { bundleFiles = []; }
+    for (const f of bundleFiles) {
+      try {
+        Object.assign(bundle, JSON.parse(fs.readFileSync(path.join(bundleDir, f), 'utf8')));
+      } catch (_) { /* satu bundle rusak jangan ganggu yang lain */ }
+    }
+
+    for (const file of need) {
+      const b64 = bundle[file];
+      if (!b64) { result.missing += 1; continue; }
+      try {
+        const dest = path.join(dir, file);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, Buffer.from(b64, 'base64'));
+        result.restored += 1;
+      } catch (_) { result.missing += 1; }
+    }
+  } catch (_) { /* server tidak boleh crash karena klip */ }
+  return result;
+}
+
 module.exports = {
   DEFAULT_MANIFEST_PATH,
   RECENT_LIMIT,
@@ -164,4 +213,5 @@ module.exports = {
   loadManifest,
   createClipPicker,
   cleanReaderText,
+  ensureClipsFromBundle,
 };

@@ -23,6 +23,14 @@ const { createState } = require('./state');
 const { createQueue } = require('./queue');
 const { createTikTok } = require('./tiktok');
 const { simComment, simGift, handleChat, handleGift } = require('./simulator');
+const { ensureClipsFromBundle } = require('./clips');
+
+// Pulihkan MP3 klip petugas dari bundle base64 teks bila belum ada di disk
+// (impor segar dari GitHub tidak membawa biner MP3). Lihat server/clips.js.
+const clipRestore = ensureClipsFromBundle();
+if (clipRestore.restored || clipRestore.missing) {
+  console.log(`[audio] klip dipulihkan dari bundle: ${clipRestore.restored}, sudah ada: ${clipRestore.alreadyThere}, hilang: ${clipRestore.missing}`);
+}
 
 const app = express();
 app.use(express.json({ limit: '64kb' }));

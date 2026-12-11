@@ -211,12 +211,23 @@ sama, jadi tidak perlu mengedit frontend. Restart server setelah mengubah.
    `{"id":"terima_umum_21","kategori":"terima_umum","effect":null,"teks":"Kalimatnya!","durasi_detik":2.5,"file":"officer/terima_umum_21.mp3"}`
    (`effect` hanya diisi untuk kategori `terima_efek`). Teks manifest
    dipakai sebagai subtitle dan sebagai fallback bacaan bila klip gagal.
-3. Restart server (manifest dimuat saat start) dan jalankan `npm test` —
+3. Jalankan `node tools/pack-officer-clips.js` untuk memperbarui bundle
+   base64 di `public/audio/clips-bundle/` (lihat catatan bundle di bawah).
+4. Restart server (manifest dimuat saat start) dan jalankan `npm test` —
    tes memverifikasi semua file di manifest ada dan durasinya > 0.
 
 Untuk membuat ulang seluruh pustaka klip dari daftar kalimat di
 `tools/generate-officer-clips.js` (idempotent, klip yang sudah valid
-dilewati): `node tools/generate-officer-clips.js`.
+dilewati): `node tools/generate-officer-clips.js`, lalu
+`node tools/pack-officer-clips.js`.
+
+**Catatan bundle klip:** file MP3 di `public/audio/officer/` tidak ikut
+ke GitHub (jalur push yang tersedia hanya membawa teks UTF-8, bukan
+biner). Sebagai gantinya klip dikemas sebagai teks base64 di
+`public/audio/clips-bundle/bundle-*.json` yang ikut ter-push; saat server
+start, `ensureClipsFromBundle` (server/clips.js) memulihkan MP3 yang
+belum ada di disk dari bundle itu. Jadi impor segar dari GitHub (mis. di
+Bonto) tetap mendapat semua klip tanpa upload manual.
 
 ---
 
