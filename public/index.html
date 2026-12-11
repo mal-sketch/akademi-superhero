@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Akademi Superhero — Live TikTok</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage-wrap">
+  <canvas id="game" width="540" height="960"></canvas>
+</div>
+
+<div id="start-overlay">
+  <h1>🎓 AKADEMI<br>SUPERHERO</h1>
+  <p>Ketik kekuatan supermu di kolom komentar TikTok.<br>Kapten Gerbang akan menilai langsung!</p>
+  <button id="start-btn">▶ MULAI SIARAN</button>
+  <p style="font-size:12px;opacity:.8">Ketuk untuk mengaktifkan suara &amp; menjaga layar tetap menyala.</p>
+</div>
+
+<div id="sim-panel">
+  <h2>🧪 PANEL SIMULASI <span style="color:#9db6d8;font-weight:400">(hanya bila SIM_ENABLED=true)</span></h2>
+  <div class="row">
+    <input id="sim-nick" placeholder="Nickname" value="Budi" maxlength="30">
+    <input id="sim-text" placeholder="Ketik kekuatan super..." maxlength="60">
+    <button id="sim-send">Kirim Komentar</button>
+  </div>
+  <div class="hint">Contoh DITERIMA (hijau) — klik untuk mengirim:</div>
+  <div class="samples" id="samples-ok"></div>
+  <div class="hint">Contoh DITOLAK (merah, termasuk sensitif &amp; prompt injection):</div>
+  <div class="samples" id="samples-no"></div>
+  <div class="row">
+    <input id="sim-coins" type="number" value="10" min="1" max="1000" style="max-width:90px">
+    <button id="sim-gift">Kirim Gift</button>
+    <button class="ghost" data-coins="1">Gift 1</button>
+    <button class="ghost" data-coins="10">Gift 10</button>
+    <button class="ghost" data-coins="100">Gift 100</button>
+    <button id="sim-spam" style="background:#c0392b;color:#fff">⚡ Spam 15 Pelamar</button>
+  </div>
+  <div class="hint">Gift: 1–9 koin = DULUAN (naik 2 posisi) • 10–99 = PRIORITAS (ke depan + lencana) • 100+ = TES KEKUATAN (demo panjang). Pengirim tanpa pelamar hanya dapat ucapan terima kasih.</div>
+</div>
+
+<div id="debug"></div>
+
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

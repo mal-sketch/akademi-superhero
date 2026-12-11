@@ -1,0 +1,107 @@
+/* style.css — Akademi Superhero */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #000;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Arial Black", "Segoe UI", system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#stage-wrap {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+#game {
+  display: block;
+  background: #7ec8f7;
+  touch-action: none;
+}
+/* Overlay tombol MULAI SIARAN */
+#start-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: rgba(5, 20, 50, 0.88);
+  z-index: 10;
+  color: #fff;
+  text-align: center;
+  padding: 24px;
+}
+#start-overlay h1 {
+  font-size: 30px;
+  letter-spacing: 1px;
+  color: #ffd93b;
+  text-shadow: 0 3px 0 #123a6b;
+}
+#start-overlay p { font-size: 15px; line-height: 1.5; max-width: 320px; }
+#start-btn {
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 900;
+  color: #123a6b;
+  background: #ffd93b;
+  border: 4px solid #fff;
+  border-radius: 16px;
+  padding: 16px 34px;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #b8860b;
+}
+#start-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8860b; }
+/* Panel simulasi (di luar area siaran, di bawah canvas saat ?sim=1) */
+#sim-panel {
+  display: none;
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  max-height: 34vh;
+  overflow-y: auto;
+  background: #0e1e33;
+  color: #eaf2ff;
+  border-top: 3px solid #ffd93b;
+  padding: 10px 12px 16px;
+  z-index: 20;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+}
+#sim-panel.open { display: block; }
+#sim-panel h2 { font-size: 14px; color: #ffd93b; margin-bottom: 8px; }
+#sim-panel .row { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+#sim-panel input {
+  flex: 1; min-width: 90px;
+  padding: 8px; border-radius: 8px; border: 1px solid #33507a;
+  background: #16294a; color: #fff; font-size: 14px;
+}
+#sim-panel button {
+  padding: 8px 10px; border-radius: 8px; border: none;
+  background: #ffd93b; color: #123a6b; font-weight: 800; cursor: pointer;
+  font-size: 12px;
+}
+#sim-panel button.ghost { background: #33507a; color: #fff; }
+#sim-panel .samples { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+#sim-panel .samples button { background: #1d3a5f; color: #cfe3ff; font-weight: 600; }
+#sim-panel .samples button.ok { background: #1e7a46; color: #fff; }
+#sim-panel .samples button.no { background: #8c2b2b; color: #fff; }
+#sim-panel .hint { color: #9db6d8; font-size: 11px; line-height: 1.4; }
+/* Debug overlay */
+#debug {
+  display: none;
+  position: fixed;
+  top: 6px; left: 6px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #7dff9e;
+  font: 12px monospace;
+  padding: 6px 8px;
+  border-radius: 6px;
+  z-index: 30;
+  white-space: pre-line;
+}
+#debug.open { display: block; }
