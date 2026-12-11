@@ -28,12 +28,19 @@ function createState(config) {
     }
   }
 
+  // Hanya tulis bila berubah sejak simpan terakhir. Penting di hosting
+  // yang menjalankan nodemon (mis. Bonto): menulis data/state.json tiap
+  // 30 detik memicu restart server berulang (nodemon memantau .json).
+  let dirty = false;
+
   function save() {
+    if (!dirty) return;
     try {
       fs.mkdirSync(path.dirname(filePath), { recursive: true });
       const tmp = `${filePath}.tmp`;
       fs.writeFileSync(tmp, JSON.stringify(state, null, 2));
       fs.renameSync(tmp, filePath);
+      dirty = false;
     } catch (err) {
       console.warn(`[state] gagal menyimpan: ${err.message}`);
     }
@@ -52,6 +59,7 @@ function createState(config) {
     } else {
       state.ditolak += 1;
     }
+    dirty = true;
   }
 
   function latestStudents(n = 8) {
@@ -62,6 +70,7 @@ function createState(config) {
     state.diterima = 0;
     state.ditolak = 0;
     state.students = [];
+    dirty = true;
     save();
   }
 

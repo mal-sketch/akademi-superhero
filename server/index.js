@@ -235,8 +235,14 @@ wss.on('connection', (ws) => {
     } catch (_) { /* pesan rusak: abaikan, jangan crash */ }
   });
 
-  ws.on('close', () => clients.delete(ws));
-  ws.on('error', () => clients.delete(ws));
+  // Bila tidak ada klien tersisa, suara dianggap tidak aktif agar stage
+  // berikutnya tidak menunggu speech_done yang tidak akan pernah datang.
+  const dropClient = () => {
+    clients.delete(ws);
+    if (clients.size === 0) queue.setAudioReady(false);
+  };
+  ws.on('close', dropClient);
+  ws.on('error', dropClient);
 });
 
 server.listen(config.port, () => {
